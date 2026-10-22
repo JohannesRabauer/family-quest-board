@@ -1,0 +1,68 @@
+# Family Quest Board 🏆
+
+A small, self-hosted family app: every family member gets a fresh Kanban board each day, parents assign tasks, kids earn reward points and spend them on treats like screen time or parent time. It runs on a Raspberry Pi 3 in Docker Compose, built with Quarkus and server-rendered Qute templates.
+
+The full specification is in [SPEC.md](SPEC.md).
+
+## Features
+
+- **Daily boards** per person with To do / Doing / Done, drag and drop (SortableJS) plus a ➜ button for phones, day navigation and a family view.
+- **Tasks** for anyone from anyone: one-off, dated, or backlog ("someday"); emoji, time, notes, comments.
+- **Recurring tasks** (parents): daily, chosen weekdays, weekly, monthly, with an optional time. Instances are generated nightly, on startup and when a board is opened. Unfinished one-off tasks roll over to today and are marked overdue.
+- **Rewards**: points are credited only when a parent approves a finished task. Kids pick extra chores from a catalog and redeem points in the reward shop; a parent confirms each redemption. Every change is a ledger row, so balances are auditable. Parents can give bonuses and penalties.
+- **Streaks** (days in a row with everything done) and confetti.
+- **Notifications**: Web Push at a task's time and an optional morning summary; in-page toasts and an app badge while the app is open.
+- **Login with Google** only, restricted to an allow-list of emails mapped to the roles PARENT and CHILD.
+- **German by default, English** switchable per user in the header. All UI text lives in `src/main/resources/messages/`.
+- PWA (installable), light and dark mode, mobile first.
+
+## Tech stack
+
+Java 21, Quarkus 3.40 (JVM mode), Qute, Quarkus REST, Hibernate ORM with Panache, H2 (file), Flyway, quarkus-oidc (Google), quarkus-scheduler, htmx + SortableJS + vanilla JS, hand-written CSS. Web Push (VAPID, RFC 8291) is implemented with JDK crypto only. Caddy terminates HTTPS.
+
+## Run it locally (Windows)
+
+Requirements: JDK 21 or newer.
+
+```powershell
+.\mvnw.cmd quarkus:dev
+```
+
+Open http://localhost:8080. In dev mode Google is replaced by a fake login at `/dev/login` with a demo family (Mama, Papa, Lena, Max) and demo tasks. The database lives in `./data`. If port 8080 is taken, add `-Dquarkus.http.port=8085`.
+
+Tests:
+
+```powershell
+.\mvnw.cmd test
+```
+
+## Configuration
+
+Everything is set through environment variables; see [.env.example](.env.example).
+
+| Variable | Purpose |
+| --- | --- |
+| `FAMILY_DOMAIN` | Public hostname; Caddy gets the HTTPS certificate for it |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth client (web application) |
+| `FAMILY_USERS` | Allow-list seeded on start: `email:ROLE:Name,...` |
+| `SESSION_SECRET` | 32+ characters, encrypts the login cookie |
+| `VAPID_SUBJECT` | Contact for push services; keys are generated automatically |
+| `FAMILY_ZONE` | Time zone that defines "today" (default `Europe/Berlin`) |
+| `FAMILY_DEFAULT_POINTS` | Points for tasks kids create themselves (default 5) |
+| `FAMILY_MORNING_CRON` | When the morning summary is sent (default 07:00) |
+
+## Deploy to the Raspberry Pi
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Short version:
+
+```powershell
+.\scripts\build-arm64.ps1 -PiHost pi@raspberrypi.local
+```
+
+## Decisions on the spec's open questions
+
+- **Database:** H2 in file mode (`./data/family.mv.db`), backed up nightly to `./backups` (last 14 kept).
+- **Templates:** Qute, as Quarkus supports it natively.
+- **Points:** do not expire. Kids can see each other's boards (read-only) and balances on the family page.
+- **Default points:** 5; starter chores and rewards from the spec are seeded and editable under Admin.
+- **Reachability:** any option that gives the Pi a real HTTPS hostname works (own domain + port forwarding, Cloudflare Tunnel, or Tailscale with `tailscale cert`). iPhones only get Web Push after "Add to Home Screen".

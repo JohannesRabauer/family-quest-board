@@ -1,0 +1,13 @@
+{#include plain}
+{#title}Dev login{/title}
+<h1>🧪 Dev login</h1>
+<p class="muted">Only in dev mode. Pick a family member:</p>
+<div class="dev-users">
+  {#for u in users}
+  <form method="post" action="/dev/login">
+    <input type="hidden" name="email" value="{u.email}">
+    <button class="btn">{#avatar user=u /} {u.displayName} <small class="muted">({u.role})</small></button>
+  </form>
+  {/for}
+</div>
+{/include}

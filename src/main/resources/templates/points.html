@@ -1,0 +1,41 @@
+{#include layout}
+{#title}{msg:points_title}{/title}
+<section class="board-head">
+  <h1>⭐ {msg:points_of(owner.displayName)}</h1>
+  <p class="big-number">{ownerBalance}</p>
+  {#if me.isParent}
+  <nav class="chips-nav">
+    {#for u in users}{#if u.isChild}<a class="chip{#if u.id == owner.id} active{/if}" href="/points?user={u.id}">{u.displayName}</a>{/if}{/for}
+  </nav>
+  {/if}
+</section>
+
+{#if me.isParent && owner.isChild}
+<section class="panel">
+  <h2>🎚️ {msg:points_adjust}</h2>
+  <form method="post" action="/points/adjust" class="form row">
+    <input type="hidden" name="userId" value="{owner.id}">
+    <label>{msg:points_delta}<input type="number" name="delta" required placeholder="+10 / -5"></label>
+    <label>{msg:points_note}<input name="note" maxlength="500" placeholder="{msg:points_note_hint}"></label>
+    <button class="btn primary">{msg:save}</button>
+  </form>
+</section>
+{/if}
+
+<section class="panel">
+  <h2>📜 {msg:points_history}</h2>
+  {#if entries.isEmpty}<p class="muted">{msg:points_empty}</p>{/if}
+  <ul class="ledger">
+    {#for e in entries}
+    <li class="{#if e.delta < 0}minus{#else}plus{/if}{#if !e.confirmed} pending{/if}">
+      <span class="delta">{#if e.delta > 0}+{/if}{e.delta}</span>
+      <span class="what">
+        {#when e.reason.name}{#is 'TASK'}✅ {msg:reason_task}{#is 'REDEEM'}🎁 {msg:reason_redeem}{#is 'BONUS'}🌟 {msg:reason_bonus}{#else}⚠️ {msg:reason_penalty}{/when}{#if e.note}: {e.note}{/if}
+        {#if !e.confirmed}<span class="chip wait">⏳ {msg:task_waiting}</span>{/if}
+      </span>
+      <time>{e.createdAt.dateTime(loc)}</time>
+    </li>
+    {/for}
+  </ul>
+</section>
+{/include}

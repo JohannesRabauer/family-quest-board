@@ -1,0 +1,1 @@
+{#if user.avatarUrl}<img class="avatar" src="{user.avatarUrl}" alt="{user.displayName}" referrerpolicy="no-referrer" style="--ring:{user.color}">{#else}<span class="avatar" style="background:{user.color}" aria-label="{user.displayName}">{user.initial}</span>{/if}

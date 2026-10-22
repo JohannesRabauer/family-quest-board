@@ -1,0 +1,43 @@
+{#include layout}
+{#title}{msg:nav_approvals}{/title}
+<section class="board-head">
+  <h1>✅ {msg:approvals_title}</h1>
+  <p class="muted">{msg:approvals_intro}</p>
+</section>
+
+<section class="panel">
+  <h2>🎉 {msg:approvals_tasks} <span class="count">{tasks.size}</span></h2>
+  {#if tasks.isEmpty}<p class="muted">{msg:approvals_none}</p>{/if}
+  <ul class="approval-list">
+    {#for t in tasks}
+    <li style="--accent:{t.assignee.color}">
+      {#avatar user=t.assignee /}
+      <div class="grow">
+        <a href="/tasks/{t.id}"><b>{t.emoji ?: '📌'} {t.title}</b></a>
+        <div class="muted">{t.assignee.displayName} · ⭐ {t.points}{#if t.date} · {t.date.shortDate(loc)}{/if}</div>
+      </div>
+      <form method="post" action="/tasks/{t.id}/approve"><button class="btn ok">👍 {msg:approve}</button></form>
+      <form method="post" action="/tasks/{t.id}/reject"><button class="btn ghost">↩ {msg:reject}</button></form>
+    </li>
+    {/for}
+  </ul>
+</section>
+
+<section class="panel">
+  <h2>🎁 {msg:approvals_redemptions} <span class="count">{redemptions.size}</span></h2>
+  {#if redemptions.isEmpty}<p class="muted">{msg:approvals_none}</p>{/if}
+  <ul class="approval-list">
+    {#for r in redemptions}
+    <li style="--accent:{r.user.color}">
+      {#avatar user=r.user /}
+      <div class="grow">
+        <b>{r.reward.emoji ?: '🎁'} {r.note}</b>
+        <div class="muted">{r.user.displayName} · ⭐ {r.cost} · {r.createdAt.dateTime(loc)}</div>
+      </div>
+      <form method="post" action="/approvals/redemptions/{r.id}/confirm"><button class="btn ok">👍 {msg:confirm}</button></form>
+      <form method="post" action="/approvals/redemptions/{r.id}/decline"><button class="btn ghost">✋ {msg:decline}</button></form>
+    </li>
+    {/for}
+  </ul>
+</section>
+{/include}

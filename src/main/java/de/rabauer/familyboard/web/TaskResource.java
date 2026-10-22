@@ -1,0 +1,190 @@
+package de.rabauer.familyboard.web;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import org.jboss.resteasy.reactive.RestForm;
+import org.jboss.resteasy.reactive.RestPath;
+import org.jboss.resteasy.reactive.RestQuery;
+
+import de.rabauer.familyboard.model.AppUser;
+import de.rabauer.familyboard.model.Task;
+import de.rabauer.familyboard.model.TaskComment;
+import de.rabauer.familyboard.model.TaskStatus;
+import de.rabauer.familyboard.security.Roles;
+import de.rabauer.familyboard.service.BusinessException;
+import de.rabauer.familyboard.service.Permissions;
+import de.rabauer.familyboard.service.TaskForm;
+import de.rabauer.familyboard.service.TaskService;
+import io.quarkus.qute.Template;
+import io.quarkus.qute.TemplateInstance;
+import jakarta.annotation.security.RolesAllowed;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.BeanParam;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+
+@Path("/tasks")
+@RolesAllowed({Roles.PARENT, Roles.CHILD})
+public class TaskResource {
+
+    @Inject
+    Template taskForm;
+
+    @Inject
+    Template taskDetail;
+
+    @Inject
+    Template comment;
+
+    @Inject
+    Views views;
+
+    @Inject
+    TaskService tasks;
+
+    @Inject
+    BoardService boards;
+
+    @GET
+    @Path("new")
+    public TemplateInstance newTask(@RestQuery String date, @RestQuery Long assignee, @RestQuery boolean backlog) {
+        AppUser me = views.me();
+        LocalDate day = backlog ? null : views.dateOrToday(date);
+        return form(null, assignee == null ? me.id : assignee, day);
+    }
+
+    @GET
+    @Path("{id}/edit")
+    public TemplateInstance edit(@RestPath long id) {
+        Task task = tasks.find(id);
+        Permissions.require(Permissions.canEdit(views.me(), task));
+        return form(task, task.assignee.id, task.date);
+    }
+
+    private TemplateInstance form(Task task, Long assigneeId, LocalDate date) {
+        return views.page(taskForm, "board")
+                .data("task", task)
+                .data("assigneeId", assigneeId)
+                .data("date", date)
+                .data("users", AppUser.listActive())
+                .data("weekdays", List.of(java.time.DayOfWeek.values()))
+                .data("emojis", List.of("📚", "🧹", "🛏️", "🐕", "🍳", "🦷", "🎹", "⚽", "🛒", "🌱", "🧺", "🎨"));
+    }
+
+    @POST
+    public Response create(@BeanParam TaskForm form) {
+        Task task = tasks.create(form, views.me());
+        if (task == null) {
+            return Views.redirect("/board?user=" + form.assigneeId);
+        }
+        if (task.date == null) {
+            return Views.redirect("/board?user=" + task.assignee.id + "#backlog");
+        }
+        return Views.redirect("/board?date=" + task.date + "&user=" + task.assignee.id);
+    }
+
+    @GET
+    @Path("{id}")
+    public TemplateInstance detail(@RestPath long id) {
+        AppUser me = views.me();
+        Task task = tasks.find(id);
+        return views.page(taskDetail, "board")
+                .data("card", boards.card(me, task))
+                .data("comments", TaskComment.listFor(task));
+    }
+
+    @POST
+    @Path("{id}")
+    public Response update(@RestPath long id, @BeanParam TaskForm form) {
+        tasks.update(id, form, views.me());
+        return Views.redirect("/tasks/" + id);
+    }
+
+    @POST
+    @Path("{id}/delete")
+    public Response delete(@RestPath long id) {
+        Task task = tasks.find(id);
+        String target = task.date == null ? "/board?user=" + task.assignee.id
+                : "/board?date=" + task.date + "&user=" + task.assignee.id;
+        tasks.delete(id, views.me());
+        return views.done(target);
+    }
+
+    /** Drag and drop: new column plus the order of the cards in it (comma-separated ids). */
+    @POST
+    @Path("{id}/move")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Map<String, Object> move(@RestPath long id, @RestForm String status, @RestForm String order) {
+        TaskStatus target;
+        try {
+            target = TaskStatus.valueOf(status);
+        } catch (RuntimeException e) {
+            throw new BusinessException("error_invalid_status");
+        }
+        List<Long> ids = new ArrayList<>();
+        if (order != null && !order.isBlank()) {
+            for (String part : order.split(",")) {
+                try {
+                    ids.add(Long.parseLong(part.trim()));
+                } catch (NumberFormatException ignored) {
+                    // skip placeholders
+                }
+            }
+        }
+        Task task = tasks.move(id, target, ids, views.me());
+        return Map.of("status", task.status.name(), "awaitingApproval", task.isAwaitingApproval());
+    }
+
+    /** The "next column" button on a card, for phones where dragging is fiddly. */
+    @POST
+    @Path("{id}/advance")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Map<String, Object> advance(@RestPath long id) {
+        Task task = tasks.advance(id, views.me());
+        return Map.of("status", task.status.name(), "awaitingApproval", task.isAwaitingApproval());
+    }
+
+    @POST
+    @Path("{id}/approve")
+    @RolesAllowed(Roles.PARENT)
+    public Response approve(@RestPath long id) {
+        tasks.approve(id, views.me());
+        return views.back("/approvals");
+    }
+
+    @POST
+    @Path("{id}/reject")
+    @RolesAllowed(Roles.PARENT)
+    public Response reject(@RestPath long id) {
+        tasks.reject(id, views.me());
+        return views.back("/approvals");
+    }
+
+    /** Moves a task to a day ({@code date}) or into the backlog (empty {@code date}). */
+    @POST
+    @Path("{id}/plan")
+    public Response plan(@RestPath long id, @RestForm String date) {
+        LocalDate day = date == null || date.isBlank() ? null : views.dateOrToday(date);
+        Task task = tasks.plan(id, day, views.me());
+        return views.back("/board?user=" + task.assignee.id);
+    }
+
+    @POST
+    @Path("{id}/comments")
+    @Produces(MediaType.TEXT_HTML)
+    public Object addComment(@RestPath long id, @RestForm String text) {
+        AppUser me = views.me();
+        TaskComment created = tasks.comment(id, text, me);
+        if (views.isHtmx()) {
+            return comment.data("c", created).data("loc", me.javaLocale()).setLocale(me.javaLocale());
+        }
+        return Views.redirect("/tasks/" + id + "#comments");
+    }
+}

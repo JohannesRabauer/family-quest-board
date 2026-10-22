@@ -1,0 +1,84 @@
+{#include layout}
+{#title}{#if task}{msg:task_edit}{#else}{msg:task_new}{/if}{/title}
+
+<section class="panel">
+  <h1>{#if task}✏️ {msg:task_edit}{#else}✨ {msg:task_new}{/if}</h1>
+  <form method="post" action="{#if task}/tasks/{task.id}{#else}/tasks{/if}" class="form">
+    <label>{msg:field_title}
+      <input name="title" required maxlength="200" value="{#if task}{task.title}{/if}" placeholder="{msg:field_title_hint}" autofocus>
+    </label>
+
+    <fieldset class="emoji-pick">
+      <legend>{msg:field_emoji}</legend>
+      <label class="emoji-opt"><input type="radio" name="emoji" value=""{#if !task || !task.emoji} checked{/if}><span>📌</span></label>
+      {#for e in emojis}
+      <label class="emoji-opt"><input type="radio" name="emoji" value="{e}"{#if task && task.emoji == e} checked{/if}><span>{e}</span></label>
+      {/for}
+    </fieldset>
+
+    <label>{msg:field_assignee}
+      <select name="assigneeId">
+        {#for u in users}
+        <option value="{u.id}"{#if u.id == assigneeId} selected{/if}>{u.displayName}</option>
+        {/for}
+      </select>
+    </label>
+
+    <div class="row">
+      <label>{msg:field_date}
+        <input type="date" name="date" value="{#if date}{date}{/if}">
+        <small class="muted">{msg:field_date_hint}</small>
+      </label>
+      <label>{msg:field_time}
+        <input type="time" name="time" value="{#if task && task.timeOfDay}{task.timeOfDay.hm}{/if}">
+        <small class="muted">{msg:field_time_hint}</small>
+      </label>
+    </div>
+
+    {#if me.isParent}
+    <label>{msg:field_points}
+      <input type="number" name="points" min="0" max="1000" value="{#if task}{task.points}{#else}5{/if}">
+    </label>
+    {#else}
+    <p class="muted">⭐ {msg:field_points_child}</p>
+    {/if}
+
+    <label>{msg:field_description}
+      <textarea name="description" rows="3" maxlength="2000">{#if task}{task.description ?: ''}{/if}</textarea>
+    </label>
+
+    {#if me.isParent && !task}
+    <details class="repeat">
+      <summary>🔁 {msg:repeat_title}</summary>
+      <label>{msg:repeat_rule}
+        <select name="repeat" data-repeat>
+          <option value="NONE">{msg:repeat_none}</option>
+          <option value="DAILY">{msg:repeat_daily}</option>
+          <option value="WEEKDAYS">{msg:repeat_weekdays}</option>
+          <option value="WEEKLY">{msg:repeat_weekly}</option>
+          <option value="MONTHLY">{msg:repeat_monthly}</option>
+        </select>
+      </label>
+      <fieldset class="weekdays" data-show-for="WEEKDAYS">
+        <legend>{msg:repeat_days}</legend>
+        {#for d in weekdays}
+        <label class="day-opt"><input type="checkbox" name="days" value="{d.number}"{#if d.number <= 5} checked{/if}><span>{d.dayName(loc)}</span></label>
+        {/for}
+      </fieldset>
+      <label data-show-for="MONTHLY">{msg:repeat_day_of_month}
+        <input type="number" name="dayOfMonth" min="1" max="31" placeholder="1">
+      </label>
+      <label>{msg:repeat_end}
+        <input type="date" name="endDate">
+      </label>
+      <p class="muted">{msg:repeat_hint}</p>
+    </details>
+    {/if}
+
+    <div class="actions">
+      <button class="btn primary">{#if task}💾 {msg:save}{#else}✨ {msg:create}{/if}</button>
+      <a class="btn ghost" href="{#if task}/tasks/{task.id}{#else}/board{/if}">{msg:cancel}</a>
+    </div>
+  </form>
+</section>
+{/include}

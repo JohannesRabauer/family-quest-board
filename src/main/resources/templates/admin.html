@@ -1,0 +1,110 @@
+{#include layout}
+{#title}{msg:nav_admin}{/title}
+<section class="board-head">
+  <h1>⚙️ {msg:admin_title}</h1>
+  <nav class="chips-nav">
+    <a class="chip" href="#users">👨‍👩‍👧‍👦 {msg:admin_users}</a>
+    <a class="chip" href="#chores">🧩 {msg:admin_chores}</a>
+    <a class="chip" href="#rewards">🎁 {msg:admin_rewards}</a>
+    <a class="chip" href="#recurring">🔁 {msg:admin_recurring}</a>
+  </nav>
+</section>
+
+<section class="panel" id="users">
+  <h2>👨‍👩‍👧‍👦 {msg:admin_users}</h2>
+  <p class="muted">{msg:admin_users_intro}</p>
+  <div class="edit-list">
+    {#for u in users}
+    <form method="post" action="/admin/users/{u.id}" class="edit-row{#if !u.active} inactive{/if}">
+      {#avatar user=u /}
+      <span class="email" title="{u.email}">{u.email}</span>
+      <input name="displayName" value="{u.displayName}" required maxlength="100" aria-label="{msg:field_name}">
+      <select name="role" aria-label="{msg:field_role}">
+        <option value="PARENT"{#if u.isParent} selected{/if}>{msg:role_parent}</option>
+        <option value="CHILD"{#if u.isChild} selected{/if}>{msg:role_child}</option>
+      </select>
+      <input type="color" name="color" value="{u.color}" aria-label="{msg:field_color}">
+      <label class="check"><input type="checkbox" name="active" value="true"{#if u.active} checked{/if}> {msg:field_active}</label>
+      <a class="btn small ghost" href="/points?user={u.id}">⭐</a>
+      <button class="btn small">💾</button>
+    </form>
+    {/for}
+  </div>
+  <h3>{msg:admin_add_user}</h3>
+  <form method="post" action="/admin/users" class="form row">
+    <label>{msg:field_email}<input type="email" name="email" required placeholder="kind@gmail.com"></label>
+    <label>{msg:field_name}<input name="displayName" required maxlength="100"></label>
+    <label>{msg:field_role}
+      <select name="role"><option value="CHILD">{msg:role_child}</option><option value="PARENT">{msg:role_parent}</option></select>
+    </label>
+    <label>{msg:field_color}<input type="color" name="color" value="#4dabf7"></label>
+    <button class="btn primary">＋ {msg:add}</button>
+  </form>
+</section>
+
+<section class="panel" id="chores">
+  <h2>🧩 {msg:admin_chores}</h2>
+  <div class="edit-list">
+    {#for c in chores}
+    <form method="post" action="/admin/chores/{c.id}" class="edit-row{#if !c.active} inactive{/if}">
+      <input name="emoji" value="{c.emoji ?: ''}" class="emoji-input" maxlength="16" aria-label="{msg:field_emoji}">
+      <input name="title" value="{c.title}" required maxlength="200" aria-label="{msg:field_title}">
+      <input type="number" name="points" value="{c.points}" min="0" class="num" aria-label="{msg:field_points}">
+      <label class="check"><input type="checkbox" name="active" value="true"{#if c.active} checked{/if}> {msg:field_active}</label>
+      <button class="btn small">💾</button>
+    </form>
+    {/for}
+  </div>
+  <form method="post" action="/admin/chores" class="form row">
+    <label>{msg:field_emoji}<input name="emoji" class="emoji-input" maxlength="16" placeholder="🐕"></label>
+    <label>{msg:field_title}<input name="title" required maxlength="200"></label>
+    <label>{msg:field_points}<input type="number" name="points" min="0" value="10" class="num"></label>
+    <button class="btn primary">＋ {msg:add}</button>
+  </form>
+</section>
+
+<section class="panel" id="rewards">
+  <h2>🎁 {msg:admin_rewards}</h2>
+  <div class="edit-list">
+    {#for r in rewards}
+    <form method="post" action="/admin/rewards/{r.id}" class="edit-row{#if !r.active} inactive{/if}">
+      <input name="emoji" value="{r.emoji ?: ''}" class="emoji-input" maxlength="16" aria-label="{msg:field_emoji}">
+      <input name="title" value="{r.title}" required maxlength="200" aria-label="{msg:field_title}">
+      <input type="number" name="cost" value="{r.cost}" min="1" class="num" aria-label="{msg:field_cost}">
+      <label class="check"><input type="checkbox" name="active" value="true"{#if r.active} checked{/if}> {msg:field_active}</label>
+      <button class="btn small">💾</button>
+    </form>
+    {/for}
+  </div>
+  <form method="post" action="/admin/rewards" class="form row">
+    <label>{msg:field_emoji}<input name="emoji" class="emoji-input" maxlength="16" placeholder="📺"></label>
+    <label>{msg:field_title}<input name="title" required maxlength="200"></label>
+    <label>{msg:field_cost}<input type="number" name="cost" min="1" value="20" class="num"></label>
+    <button class="btn primary">＋ {msg:add}</button>
+  </form>
+</section>
+
+<section class="panel" id="recurring">
+  <h2>🔁 {msg:admin_recurring}</h2>
+  <p class="muted">{msg:admin_recurring_intro}</p>
+  {#if templates.isEmpty}<p class="muted">{msg:admin_recurring_empty}</p>{/if}
+  <ul class="approval-list">
+    {#for t in templates}
+    <li style="--accent:{t.assignee.color}">
+      {#avatar user=t.assignee /}
+      <div class="grow">
+        <b>{t.emoji ?: '🔁'} {t.title}</b>
+        <div class="muted">
+          {t.assignee.displayName} · ⭐ {t.points} ·
+          {#when t.rule.name}{#is 'DAILY'}{msg:repeat_daily}{#is 'WEEKDAYS'}{#each t.days}{it.dayName(loc)}{#if it_hasNext}, {/if}{/each}{#is 'WEEKLY'}{msg:repeat_weekly_on(t.startDate.weekday(loc))}{#else}{msg:repeat_monthly_on(t.dayOfMonth ?: 1)}{/when}
+          {#if t.timeOfDay} · ⏰ {t.timeOfDay.hm}{/if}
+          {#if t.endDate} · {msg:repeat_until(t.endDate.shortDate(loc))}{/if}
+        </div>
+      </div>
+      <form method="post" action="/admin/recurring/{t.id}/stop" data-confirm="{msg:admin_recurring_stop_confirm}"><button class="btn small danger">⏹ {msg:admin_recurring_stop}</button></form>
+    </li>
+    {/for}
+  </ul>
+  <a class="btn" href="/tasks/new">＋ {msg:task_new}</a>
+</section>
+{/include}

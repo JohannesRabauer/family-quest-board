@@ -1,0 +1,18 @@
+{#include layout}
+{#title}{msg:nav_chores}{/title}
+<section class="board-head">
+  <h1>🧩 {msg:chores_title}</h1>
+  <p class="muted">{msg:chores_intro}</p>
+</section>
+<section class="tiles">
+  {#for c in chores}
+  <div class="tile">
+    <div class="tile-emoji">{c.emoji ?: '🧩'}</div>
+    <h2>{c.title}</h2>
+    <p class="chip gold">⭐ {c.points}</p>
+    <form method="post" action="/chores/{c.id}/pick"><button class="btn primary">🙋 {msg:chores_pick}</button></form>
+  </div>
+  {/for}
+  {#if chores.isEmpty}<p class="muted">{msg:chores_empty}</p>{/if}
+</section>
+{/include}

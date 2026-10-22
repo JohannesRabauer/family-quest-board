@@ -1,0 +1,55 @@
+{#include layout}
+{#title}{msg:nav_settings}{/title}
+{#head}<script defer src="/js/push.js"></script>{/head}
+<section class="board-head">
+  <div class="greeting">
+    {#avatar user=me /}
+    <div>
+      <h1>{me.displayName}</h1>
+      <p class="muted">{me.email} · {#if me.isParent}{msg:role_parent}{#else}{msg:role_child}{/if}</p>
+    </div>
+  </div>
+  <nav class="chips-nav">
+    <a class="chip" href="/points">⭐ {msg:points_title}</a>
+    <a class="chip" href="/logout">🚪 {msg:logout}</a>
+  </nav>
+</section>
+
+<section class="panel">
+  <h2>🌍 {msg:settings_language}</h2>
+  <form method="post" action="/me/locale" class="segmented">
+    <button name="lang" value="de" class="{#if me.locale == 'de'}active{/if}">🇩🇪 Deutsch</button>
+    <button name="lang" value="en" class="{#if me.locale == 'en'}active{/if}">🇬🇧 English</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>🎨 {msg:settings_theme}</h2>
+  <div class="segmented" data-theme-switch>
+    <button type="button" data-theme-value="auto">🖥️ {msg:theme_auto}</button>
+    <button type="button" data-theme-value="light">☀️ {msg:theme_light}</button>
+    <button type="button" data-theme-value="dark">🌙 {msg:theme_dark}</button>
+  </div>
+</section>
+
+<section class="panel" id="push">
+  <h2>🔔 {msg:settings_notifications}</h2>
+  <p class="muted">{msg:push_intro}</p>
+  <p class="note" data-push-status
+     data-msg-unsupported="{msg:push_unsupported}"
+     data-msg-denied="{msg:push_denied}"
+     data-msg-on="{msg:push_on}"
+     data-msg-off="{msg:push_off}"
+     data-msg-ios="{msg:push_ios}"
+     data-msg-sent="{msg:push_test_sent}">…</p>
+  <div class="actions wrap">
+    <button type="button" class="btn primary" data-push-enable hidden>🔔 {msg:push_enable}</button>
+    <button type="button" class="btn ghost" data-push-disable hidden>🔕 {msg:push_disable}</button>
+    <button type="button" class="btn" data-push-test hidden>📨 {msg:push_test}</button>
+  </div>
+  <form method="post" action="/me/settings" class="form">
+    <label class="check"><input type="checkbox" name="morningSummary" value="true"{#if me.morningSummary} checked{/if}> {msg:settings_morning}</label>
+    <button class="btn small">💾 {msg:save}</button>
+  </form>
+</section>
+{/include}

@@ -1,0 +1,21 @@
+<article class="card{#if card.task.status.name == 'APPROVED'} approved{/if}{#if !card.canMove} locked{/if}{#if card.task.isOverdue} overdue{/if}" data-id="{card.task.id}" data-status="{card.task.status.name}"{#if card.task.timeOfDay} data-time="{card.task.timeOfDay.hm}"{/if} data-title="{card.task.title}" style="--accent:{card.task.assignee.color}">
+  <div class="card-head">
+    <span class="emoji" aria-hidden="true">{card.task.emoji ?: '📌'}</span>
+    <a class="title" href="/tasks/{card.task.id}">{card.task.title}</a>
+    {#if card.canMove && card.task.status.isOpen}<button type="button" class="advance" data-advance="{card.task.id}" title="{msg:task_advance}" aria-label="{msg:task_advance}">➜</button>{/if}
+  </div>
+  <div class="card-meta">
+    {#if card.task.timeOfDay}<span class="chip">⏰ {card.task.timeOfDay.hm}</span>{/if}
+    {#if card.task.points > 0}<span class="chip gold">⭐ {card.task.points}</span>{/if}
+    {#if card.task.isRecurring}<span class="chip" title="{msg:task_recurring}">🔁</span>{/if}
+    {#if card.task.isOverdue}<span class="chip warn">{msg:task_overdue}</span>{/if}
+    {#if card.comments > 0}<span class="chip">💬 {card.comments}</span>{/if}
+    {#if card.task.status.name == 'APPROVED'}<span class="chip ok">✅ {msg:task_approved}</span>{#else if card.task.isAwaitingApproval}<span class="chip wait">⏳ {msg:task_waiting}</span>{/if}
+  </div>
+  {#if card.canApprove}
+  <div class="card-actions">
+    <form method="post" action="/tasks/{card.task.id}/approve"><button class="btn small ok">👍 {msg:approve}</button></form>
+    <form method="post" action="/tasks/{card.task.id}/reject"><button class="btn small ghost">↩ {msg:reject}</button></form>
+  </div>
+  {/if}
+</article>

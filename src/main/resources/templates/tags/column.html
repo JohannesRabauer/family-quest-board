@@ -1,0 +1,6 @@
+<div class="column col-{cls}">
+  <h2>{#if status == 'TODO'}📝 {msg:col_todo}{#else if status == 'DOING'}🚀 {msg:col_doing}{#else}🎉 {msg:col_done}{/if} <span class="count">{cards.size}</span></h2>
+  <div class="card-list" data-status="{status}" data-empty="{msg:col_empty}"{#if board.editable} data-editable="true"{/if}>
+    {#for c in cards}{#card card=c /}{/for}
+  </div>
+</div>

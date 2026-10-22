@@ -1,0 +1,57 @@
+{#include layout}
+{#title}{msg:nav_my_day}{/title}
+{#head}<script defer src="/js/Sortable.min.js"></script><script defer src="/js/board.js"></script>{/head}
+
+<section class="board-head">
+  <div class="day-nav">
+    <a class="btn round" href="/board?date={prev}&user={board.owner.id}" aria-label="{msg:day_prev}">‹</a>
+    <form class="date-pick" action="/board" method="get">
+      <input type="hidden" name="user" value="{board.owner.id}">
+      <input type="date" name="date" value="{date}" aria-label="{msg:day_pick}" data-autosubmit>
+    </form>
+    <a class="btn round" href="/board?date={next}&user={board.owner.id}" aria-label="{msg:day_next}">›</a>
+  </div>
+  <div class="greeting">
+    {#avatar user=board.owner /}
+    <div>
+      <h1>{#if mine}{msg:board_hello(me.displayName)}{#else}{msg:board_of(board.owner.displayName)}{/if}</h1>
+      <p class="muted">{date.longDate(loc)}{#if date == today} · <b>{msg:today}</b>{#else} · <a href="/board?user={board.owner.id}">{msg:back_to_today}</a>{/if}</p>
+    </div>
+  </div>
+  {#if board.total > 0}
+  <div class="progress" role="progressbar" aria-valuenow="{board.percentDone}" aria-valuemin="0" aria-valuemax="100" title="{msg:board_progress(board.done.size, board.total)}">
+    <span style="width:{board.percentDone}%"></span>
+  </div>
+  {/if}
+</section>
+
+{#if !board.editable}<p class="note">👀 {msg:board_readonly}</p>{/if}
+
+<section class="board" data-date="{date}">
+  {#column status='TODO' cls='todo' cards=board.todo board=board /}
+  {#column status='DOING' cls='doing' cards=board.doing board=board /}
+  {#column status='DONE' cls='done' cards=board.done board=board /}
+</section>
+
+<details class="backlog" id="backlog"{#if !backlog.isEmpty} open{/if}>
+  <summary>📦 {msg:backlog} <span class="count">{backlog.size}</span></summary>
+  {#if backlog.isEmpty}
+  <p class="muted">{msg:backlog_empty}</p>
+  {/if}
+  <ul class="plain-list">
+    {#for c in backlog}
+    <li>
+      <a href="/tasks/{c.task.id}">{c.task.emoji ?: '📌'} {c.task.title}</a>
+      {#if c.canMove || c.canEdit}
+      <form method="post" action="/tasks/{c.task.id}/plan">
+        <input type="hidden" name="date" value="{date}">
+        <button class="btn small">📅 {msg:backlog_plan}</button>
+      </form>
+      {/if}
+    </li>
+    {/for}
+  </ul>
+</details>
+
+<a class="fab" href="/tasks/new?date={date}&assignee={board.owner.id}" aria-label="{msg:task_new}"><span>＋</span><span class="fab-label">{msg:task_new}</span></a>
+{/include}

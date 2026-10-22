@@ -1,0 +1,52 @@
+{#include layout}
+{#title}{card.task.title}{/title}
+{#let t=card.task}
+<section class="panel task-detail" style="--accent:{t.assignee.color}">
+  <a class="link" href="/board?user={t.assignee.id}{#if t.date}&date={t.date}{/if}">‹ {msg:back_to_board}</a>
+  <h1><span class="emoji">{t.emoji ?: '📌'}</span> {t.title}</h1>
+
+  <dl class="facts">
+    <div><dt>{msg:field_assignee}</dt><dd>{#avatar user=t.assignee /} {t.assignee.displayName}</dd></div>
+    <div><dt>{msg:field_created_by}</dt><dd>{t.creator.displayName}</dd></div>
+    <div><dt>{msg:field_date}</dt><dd>{#if t.date}{t.date.longDate(loc)}{#else}📦 {msg:backlog}{/if}</dd></div>
+    {#if t.timeOfDay}<div><dt>{msg:field_time}</dt><dd>⏰ {t.timeOfDay.hm}</dd></div>{/if}
+    <div><dt>{msg:field_points}</dt><dd>⭐ {t.points}</dd></div>
+    <div><dt>{msg:field_status}</dt><dd><span class="chip status-{t.status.name}">{#when t.status.name}{#is 'TODO'}📝 {msg:col_todo}{#is 'DOING'}🚀 {msg:col_doing}{#is 'DONE'}🎉 {msg:col_done}{#else}✅ {msg:task_approved}{/when}</span>{#if t.isAwaitingApproval} <span class="chip wait">⏳ {msg:task_waiting}</span>{/if}{#if t.isOverdue} <span class="chip warn">{msg:task_overdue}</span>{/if}</dd></div>
+    {#if t.isRecurring}<div><dt>🔁</dt><dd>{msg:task_recurring}</dd></div>{/if}
+  </dl>
+
+  {#if t.description}<p class="description">{t.description}</p>{/if}
+
+  <div class="actions wrap">
+    {#if card.canApprove}
+    <form method="post" action="/tasks/{t.id}/approve"><button class="btn ok">👍 {msg:approve}</button></form>
+    <form method="post" action="/tasks/{t.id}/reject"><button class="btn ghost">↩ {msg:reject}</button></form>
+    {/if}
+    {#if card.canMove && t.date != today}
+    <form method="post" action="/tasks/{t.id}/plan"><input type="hidden" name="date" value="{today}"><button class="btn">📅 {msg:plan_today}</button></form>
+    {/if}
+    {#if card.canMove && t.date}
+    <form method="post" action="/tasks/{t.id}/plan"><input type="hidden" name="date" value=""><button class="btn ghost">📦 {msg:plan_backlog}</button></form>
+    {/if}
+    {#if card.canEdit}
+    <a class="btn" href="/tasks/{t.id}/edit">✏️ {msg:edit}</a>
+    <form method="post" action="/tasks/{t.id}/delete" data-confirm="{msg:task_delete_confirm}"><button class="btn danger">🗑️ {msg:delete}</button></form>
+    {/if}
+  </div>
+</section>
+
+<section class="panel" id="comments">
+  <h2>💬 {msg:comments}</h2>
+  <ul class="comments" id="comment-list">
+    {#for c in comments}{#commentItem c=c loc=loc /}{/for}
+  </ul>
+  {#if comments.isEmpty}<p class="muted" id="no-comments">{msg:comments_empty}</p>{/if}
+  <form method="post" action="/tasks/{t.id}/comments" class="comment-form"
+        hx-post="/tasks/{t.id}/comments" hx-target="#comment-list" hx-swap="beforeend"
+        hx-on::after-request="if(event.detail.successful) this.reset()">
+    <textarea name="text" rows="2" required maxlength="2000" placeholder="{msg:comment_hint}"></textarea>
+    <button class="btn primary">{msg:comment_send}</button>
+  </form>
+</section>
+{/let}
+{/include}

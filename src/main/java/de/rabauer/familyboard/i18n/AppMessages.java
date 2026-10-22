@@ -1,0 +1,555 @@
+package de.rabauer.familyboard.i18n;
+
+import io.quarkus.qute.i18n.Message;
+import io.quarkus.qute.i18n.MessageBundle;
+
+/**
+ * All UI texts. German is the default; the texts live in {@code messages/msg_de.properties} and
+ * {@code messages/msg_en.properties}. Templates use them as {@code {msg:key}}.
+ */
+@MessageBundle(value = "msg", locale = "de")
+public interface AppMessages {
+
+    @Message
+    String app_name();
+
+    @Message
+    String today();
+
+    @Message
+    String back();
+
+    @Message
+    String back_to_today();
+
+    @Message
+    String back_to_board();
+
+    @Message
+    String add();
+
+    @Message
+    String save();
+
+    @Message
+    String create();
+
+    @Message
+    String cancel();
+
+    @Message
+    String edit();
+
+    @Message
+    String delete();
+
+    @Message
+    String approve();
+
+    @Message
+    String reject();
+
+    @Message
+    String confirm();
+
+    @Message
+    String decline();
+
+    @Message
+    String logout();
+
+    @Message
+    String login_again();
+
+    @Message
+    String nav_label();
+
+    @Message
+    String nav_my_day();
+
+    @Message
+    String nav_family();
+
+    @Message
+    String nav_chores();
+
+    @Message
+    String nav_shop();
+
+    @Message
+    String nav_approvals();
+
+    @Message
+    String nav_admin();
+
+    @Message
+    String nav_settings();
+
+    @Message
+    String points_balance();
+
+    @Message
+    String streak_title(int days);
+
+    @Message
+    String toast_due();
+
+    @Message
+    String toast_error();
+
+    @Message
+    String day_prev();
+
+    @Message
+    String day_next();
+
+    @Message
+    String day_pick();
+
+    @Message
+    String board_hello(String name);
+
+    @Message
+    String board_of(String name);
+
+    @Message
+    String board_progress(int done, int total);
+
+    @Message
+    String board_readonly();
+
+    @Message
+    String col_todo();
+
+    @Message
+    String col_doing();
+
+    @Message
+    String col_done();
+
+    @Message
+    String col_empty();
+
+    @Message
+    String backlog();
+
+    @Message
+    String backlog_empty();
+
+    @Message
+    String backlog_plan();
+
+    @Message
+    String task_new();
+
+    @Message
+    String task_edit();
+
+    @Message
+    String task_advance();
+
+    @Message
+    String task_recurring();
+
+    @Message
+    String task_overdue();
+
+    @Message
+    String task_approved();
+
+    @Message
+    String task_waiting();
+
+    @Message
+    String task_delete_confirm();
+
+    @Message
+    String plan_today();
+
+    @Message
+    String plan_backlog();
+
+    @Message
+    String field_title();
+
+    @Message
+    String field_title_hint();
+
+    @Message
+    String field_emoji();
+
+    @Message
+    String field_assignee();
+
+    @Message
+    String field_created_by();
+
+    @Message
+    String field_date();
+
+    @Message
+    String field_date_hint();
+
+    @Message
+    String field_time();
+
+    @Message
+    String field_time_hint();
+
+    @Message
+    String field_points();
+
+    @Message
+    String field_points_child();
+
+    @Message
+    String field_description();
+
+    @Message
+    String field_status();
+
+    @Message
+    String field_name();
+
+    @Message
+    String field_email();
+
+    @Message
+    String field_role();
+
+    @Message
+    String field_color();
+
+    @Message
+    String field_active();
+
+    @Message
+    String field_cost();
+
+    @Message
+    String repeat_title();
+
+    @Message
+    String repeat_rule();
+
+    @Message
+    String repeat_none();
+
+    @Message
+    String repeat_daily();
+
+    @Message
+    String repeat_weekdays();
+
+    @Message
+    String repeat_weekly();
+
+    @Message
+    String repeat_monthly();
+
+    @Message
+    String repeat_days();
+
+    @Message
+    String repeat_day_of_month();
+
+    @Message
+    String repeat_end();
+
+    @Message
+    String repeat_hint();
+
+    @Message
+    String repeat_weekly_on(Object day);
+
+    @Message
+    String repeat_monthly_on(Object day);
+
+    @Message
+    String repeat_until(String date);
+
+    @Message
+    String comments();
+
+    @Message
+    String comments_empty();
+
+    @Message
+    String comment_hint();
+
+    @Message
+    String comment_send();
+
+    @Message
+    String family_title();
+
+    @Message
+    String family_free_day();
+
+    @Message
+    String chores_title();
+
+    @Message
+    String chores_intro();
+
+    @Message
+    String chores_pick();
+
+    @Message
+    String chores_empty();
+
+    @Message
+    String shop_title();
+
+    @Message
+    String shop_intro(int balance);
+
+    @Message
+    String shop_intro_parent();
+
+    @Message
+    String shop_redeem();
+
+    @Message
+    String shop_missing(int missing);
+
+    @Message
+    String shop_confirm(String title, int cost);
+
+    @Message
+    String shop_redeemed();
+
+    @Message
+    String shop_pending();
+
+    @Message
+    String shop_empty();
+
+    @Message
+    String points_title();
+
+    @Message
+    String points_of(String name);
+
+    @Message
+    String points_history();
+
+    @Message
+    String points_empty();
+
+    @Message
+    String points_adjust();
+
+    @Message
+    String points_delta();
+
+    @Message
+    String points_note();
+
+    @Message
+    String points_note_hint();
+
+    @Message
+    String reason_task();
+
+    @Message
+    String reason_redeem();
+
+    @Message
+    String reason_bonus();
+
+    @Message
+    String reason_penalty();
+
+    @Message
+    String approvals_title();
+
+    @Message
+    String approvals_intro();
+
+    @Message
+    String approvals_tasks();
+
+    @Message
+    String approvals_redemptions();
+
+    @Message
+    String approvals_none();
+
+    @Message
+    String admin_title();
+
+    @Message
+    String admin_users();
+
+    @Message
+    String admin_users_intro();
+
+    @Message
+    String admin_add_user();
+
+    @Message
+    String admin_chores();
+
+    @Message
+    String admin_rewards();
+
+    @Message
+    String admin_recurring();
+
+    @Message
+    String admin_recurring_intro();
+
+    @Message
+    String admin_recurring_empty();
+
+    @Message
+    String admin_recurring_stop();
+
+    @Message
+    String admin_recurring_stop_confirm();
+
+    @Message
+    String role_parent();
+
+    @Message
+    String role_child();
+
+    @Message
+    String settings_language();
+
+    @Message
+    String settings_theme();
+
+    @Message
+    String theme_auto();
+
+    @Message
+    String theme_light();
+
+    @Message
+    String theme_dark();
+
+    @Message
+    String settings_notifications();
+
+    @Message
+    String settings_morning();
+
+    @Message
+    String push_intro();
+
+    @Message
+    String push_enable();
+
+    @Message
+    String push_disable();
+
+    @Message
+    String push_test();
+
+    @Message
+    String push_test_sent();
+
+    @Message
+    String push_on();
+
+    @Message
+    String push_off();
+
+    @Message
+    String push_denied();
+
+    @Message
+    String push_unsupported();
+
+    @Message
+    String push_ios();
+
+    @Message
+    String push_due_body(String time);
+
+    @Message
+    String push_morning_title(String name);
+
+    @Message
+    String push_morning_body(int count);
+
+    @Message
+    String push_test_title();
+
+    @Message
+    String push_test_body();
+
+    @Message
+    String bye_title();
+
+    @Message
+    String bye_text();
+
+    @Message
+    String not_allowed_title();
+
+    @Message
+    String not_allowed_text();
+
+    @Message
+    String not_allowed_hint();
+
+    @Message
+    String error_title();
+
+    @Message
+    String error_forbidden();
+
+    @Message
+    String error_not_found();
+
+    @Message
+    String error_title_required();
+
+    @Message
+    String error_invalid_date();
+
+    @Message
+    String error_invalid_time();
+
+    @Message
+    String error_invalid_repeat();
+
+    @Message
+    String error_invalid_status();
+
+    @Message
+    String error_invalid_role();
+
+    @Message
+    String error_invalid_email();
+
+    @Message
+    String error_invalid_day_of_month();
+
+    @Message
+    String error_pick_weekday();
+
+    @Message
+    String error_end_before_start();
+
+    @Message
+    String error_email_exists();
+
+    @Message
+    String error_cannot_demote_self();
+
+    @Message
+    String error_comment_empty();
+
+    @Message
+    String error_not_enough_points();
+
+    @Message
+    String error_reward_inactive();
+
+    @Message
+    String error_points_zero();
+}

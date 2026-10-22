@@ -1,0 +1,37 @@
+{#include layout}
+{#title}{msg:nav_family}{/title}
+
+<section class="board-head">
+  <div class="day-nav">
+    <a class="btn round" href="/family?date={prev}" aria-label="{msg:day_prev}">‹</a>
+    <form class="date-pick" action="/family" method="get">
+      <input type="date" name="date" value="{date}" aria-label="{msg:day_pick}" data-autosubmit>
+    </form>
+    <a class="btn round" href="/family?date={next}" aria-label="{msg:day_next}">›</a>
+  </div>
+  <h1>👨‍👩‍👧‍👦 {msg:family_title}</h1>
+  <p class="muted">{date.longDate(loc)}{#if date == today} · <b>{msg:today}</b>{/if}</p>
+</section>
+
+<section class="family-grid">
+  {#for m in members}
+  <a class="member" href="/board?date={date}&user={m.board.owner.id}" style="--accent:{m.board.owner.color}">
+    <header>
+      {#avatar user=m.board.owner /}
+      <div>
+        <h2>{m.board.owner.displayName}</h2>
+        <span class="muted">{#if m.board.owner.isParent}{msg:role_parent}{#else}⭐ {m.balance}{/if}</span>
+      </div>
+      <span class="big-count">{m.board.done.size}/{m.board.total}</span>
+    </header>
+    <div class="progress"><span style="width:{m.board.percentDone}%"></span></div>
+    <ul class="mini-list">
+      {#for c in m.board.todo}<li class="todo">{c.task.emoji ?: '📌'} {c.task.title}</li>{/for}
+      {#for c in m.board.doing}<li class="doing">{c.task.emoji ?: '📌'} {c.task.title}</li>{/for}
+      {#for c in m.board.done}<li class="done">{c.task.emoji ?: '📌'} {c.task.title}</li>{/for}
+      {#if m.board.total == 0}<li class="muted">{msg:family_free_day}</li>{/if}
+    </ul>
+  </a>
+  {/for}
+</section>
+{/include}

@@ -1,0 +1,8 @@
+{#include plain}
+{#title}{msg:not_allowed_title}{/title}
+<h1>🚧 {msg:not_allowed_title}</h1>
+<p>{msg:not_allowed_text}</p>
+{#if email}<p class="chip">{email}</p>{/if}
+<p class="muted">{msg:not_allowed_hint}</p>
+<a class="btn" href="/logout">🚪 {msg:logout}</a>
+{/include}

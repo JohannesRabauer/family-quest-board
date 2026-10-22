@@ -1,0 +1,7 @@
+<li class="comment">
+  {#avatar user=c.author /}
+  <div class="bubble">
+    <div class="who"><b>{c.author.displayName}</b> <time>{c.createdAt.dateTime(loc)}</time></div>
+    <p>{c.text}</p>
+  </div>
+</li>

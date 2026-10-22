@@ -1,0 +1,39 @@
+# Family Quest Board on the Raspberry Pi: the app plus Caddy for HTTPS.
+# Copy .env.example to .env and fill it in first.
+services:
+  app:
+    image: family-quest-board:latest
+    build: .
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    env_file: .env
+    environment:
+      FAMILY_DATA_DIR: /data
+      FAMILY_BACKUP_DIR: /backups
+      TZ: ${FAMILY_ZONE:-Europe/Berlin}
+    volumes:
+      - ./data:/data
+      - ./backups:/backups
+    expose:
+      - "8080"
+    mem_limit: 450m
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      FAMILY_DOMAIN: ${FAMILY_DOMAIN:?set FAMILY_DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  caddy_data:
+  caddy_config:
