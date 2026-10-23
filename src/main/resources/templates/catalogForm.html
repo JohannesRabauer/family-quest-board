@@ -1,0 +1,55 @@
+{#include layout}
+{#title}{#if kind == 'chore'}{msg:nav_chores}{#else}{msg:nav_shop}{/if}{/title}
+{#head}<script defer src="/js/catalog.js"></script>{/head}
+
+<section class="panel catalog-form">
+  <a class="link" href="{#if kind == 'chore'}/chores{#else}/shop{/if}">‹ {#if kind == 'chore'}{msg:nav_chores}{#else}{msg:nav_shop}{/if}</a>
+  <h1>
+    {#if kind == 'chore'}{#if item.id}✏️ {msg:catalog_edit_chore}{#else}✨ {msg:catalog_new_chore}{/if}{#else}{#if item.id}✏️ {msg:catalog_edit_reward}{#else}✨ {msg:catalog_new_reward}{/if}{/if}
+  </h1>
+
+  <div class="tile preview" aria-hidden="true">
+    <div class="tile-emoji" data-preview-emoji>{item.emoji ?: '⭐'}</div>
+    <h2 data-preview-title>{item.title}</h2>
+    <p class="chip gold">⭐ <span data-preview-value>{item.value}</span></p>
+  </div>
+
+  <form method="post" action="{#if kind == 'chore'}/chores/save{#else}/shop/save{/if}" class="form" data-catalog-form>
+    {#if item.id}<input type="hidden" name="id" value="{item.id}">{/if}
+
+    <label>{msg:field_title}
+      <input name="title" required maxlength="200" value="{item.title}" placeholder="{#if kind == 'chore'}{msg:catalog_chore_hint}{#else}{msg:catalog_reward_hint}{/if}" autofocus data-title-input>
+    </label>
+
+    <fieldset class="emoji-pick">
+      <legend>{msg:field_emoji}</legend>
+      {#for e in emojis}
+      <label class="emoji-opt"><input type="radio" name="emoji" value="{e}"{#if item.emoji == e} checked{/if}><span>{e}</span></label>
+      {/for}
+      <label class="emoji-opt custom"><input type="radio" name="emoji" value="{#if customEmoji}{item.emoji}{/if}" data-custom-radio{#if customEmoji} checked{/if}><span>✍️</span></label>
+      <input class="emoji-input" maxlength="16" placeholder="{msg:field_emoji_custom}" value="{#if customEmoji}{item.emoji}{/if}" aria-label="{msg:field_emoji_custom}" data-custom-emoji>
+    </fieldset>
+
+    <label>{#if kind == 'chore'}{msg:field_points}{#else}{msg:field_cost}{/if}
+      <div class="stepper">
+        <button type="button" class="btn round" data-step="-5" aria-label="−5">−</button>
+        <input type="number" name="value" min="{#if kind == 'chore'}0{#else}1{/if}" max="10000" value="{item.value}" required class="num" data-value-input>
+        <button type="button" class="btn round" data-step="5" aria-label="+5">＋</button>
+      </div>
+    </label>
+
+    <label class="check"><input type="checkbox" name="active" value="true"{#if item.active} checked{/if}> {msg:catalog_active}</label>
+
+    <div class="actions">
+      <button class="btn primary">💾 {msg:save}</button>
+      <a class="btn ghost" href="{#if kind == 'chore'}/chores{#else}/shop{/if}">{msg:cancel}</a>
+    </div>
+  </form>
+
+  {#if item.id}
+  <form method="post" action="{#if kind == 'chore'}/chores/{item.id}/delete{#else}/shop/{item.id}/delete{/if}" data-confirm="{msg:catalog_delete_confirm}" class="delete-form">
+    <button class="btn danger small">🗑️ {msg:delete}</button>
+  </form>
+  {/if}
+</section>
+{/include}

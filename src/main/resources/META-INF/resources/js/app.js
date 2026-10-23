@@ -15,25 +15,115 @@
     setTimeout(() => el.remove(), 5200);
   }
 
-  function confetti() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+  const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Confetti rain; "big" adds more pieces and a few stars.
+  function confetti(big) {
+    if (calm()) { return; }
     const colors = ['#ff6b6b', '#fcc419', '#51cf66', '#4dabf7', '#cc5de8', '#ff922b'];
     const layer = document.createElement('div');
     layer.className = 'confetti';
-    for (let i = 0; i < 80; i++) {
+    const count = big ? 160 : 90;
+    for (let i = 0; i < count; i++) {
       const piece = document.createElement('i');
+      if (big && i % 8 === 0) {
+        piece.className = 'star';
+        piece.textContent = '⭐';
+      } else {
+        piece.style.background = colors[i % colors.length];
+        if (i % 3 === 0) { piece.classList.add('round'); }
+      }
       piece.style.left = Math.random() * 100 + 'vw';
-      piece.style.background = colors[i % colors.length];
-      piece.style.animationDelay = Math.random() * 0.4 + 's';
-      piece.style.animationDuration = 1.4 + Math.random() * 1.2 + 's';
-      piece.style.transform = 'rotate(' + Math.random() * 360 + 'deg)';
+      piece.style.setProperty('--drift', (Math.random() * 160 - 80) + 'px');
+      piece.style.animationDelay = Math.random() * 0.5 + 's';
+      piece.style.animationDuration = 1.6 + Math.random() * 1.4 + 's';
       layer.appendChild(piece);
     }
     document.body.appendChild(layer);
-    setTimeout(() => layer.remove(), 3200);
+    setTimeout(() => layer.remove(), 3800);
   }
 
-  window.fqb = { toast, confetti, errorText: () => body.dataset.msgError || 'Error' };
+  // A small "+5 ⭐" that floats up from an element.
+  function floatText(element, text) {
+    if (calm() || !element) { return; }
+    const rect = element.getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = 'float-text';
+    el.textContent = text;
+    el.style.left = rect.left + rect.width / 2 + 'px';
+    el.style.top = rect.top + 'px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1600);
+  }
+
+  // Stars that burst out of an element.
+  function burst(element) {
+    if (calm() || !element) { return; }
+    const rect = element.getBoundingClientRect();
+    for (let i = 0; i < 12; i++) {
+      const star = document.createElement('div');
+      star.className = 'burst-star';
+      star.textContent = i % 2 ? '⭐' : '✨';
+      const angle = (Math.PI * 2 * i) / 12;
+      star.style.left = rect.left + rect.width / 2 + 'px';
+      star.style.top = rect.top + rect.height / 2 + 'px';
+      star.style.setProperty('--dx', Math.cos(angle) * 70 + 'px');
+      star.style.setProperty('--dy', Math.sin(angle) * 70 + 'px');
+      document.body.appendChild(star);
+      setTimeout(() => star.remove(), 900);
+    }
+  }
+
+  // Full-screen "all done" moment with a bouncing trophy.
+  function celebrate(title, text) {
+    confetti(true);
+    if (calm()) { toast('🏆 ' + title); return; }
+    const overlay = document.createElement('div');
+    overlay.className = 'celebration';
+    overlay.innerHTML = '<div class="celebration-card"><div class="trophy">🏆</div><h2></h2><p></p></div>';
+    overlay.querySelector('h2').textContent = title;
+    overlay.querySelector('p').textContent = text;
+    overlay.addEventListener('click', () => overlay.remove());
+    document.body.appendChild(overlay);
+    setTimeout(() => overlay.classList.add('hide'), 3200);
+    setTimeout(() => overlay.remove(), 3800);
+  }
+
+  window.fqb = { toast, confetti, floatText, burst, celebrate, calm, errorText: () => body.dataset.msgError || 'Error' };
+
+  // Points pill: count up and sparkle when the balance grew since the last visit
+  // (e.g. after a parent approved a task).
+  const pill = document.querySelector('.pill.points b');
+  if (pill && body.dataset.user) {
+    const key = 'fqb-balance-' + body.dataset.user;
+    const now = parseInt(pill.textContent, 10) || 0;
+    let before = null;
+    try { before = localStorage.getItem(key); localStorage.setItem(key, String(now)); } catch (e) { /* ignore */ }
+    const old = before === null ? now : parseInt(before, 10);
+    if (now > old && !calm()) {
+      const target = pill.parentElement;
+      let shown = old;
+      pill.textContent = shown;
+      const step = Math.max(1, Math.round((now - old) / 25));
+      setTimeout(() => {
+        const timer = setInterval(() => {
+          shown = Math.min(now, shown + step);
+          pill.textContent = shown;
+          if (shown >= now) {
+            clearInterval(timer);
+            target.classList.add('bump');
+            burst(target);
+          }
+        }, 40);
+      }, 500);
+      toast('⭐ +' + (now - old) + ' ' + (body.dataset.msgGained || ''), 'gold');
+    }
+  }
+
+  // Give lists a staggered pop-in.
+  document.querySelectorAll('.card-list, .tiles, .family-grid, .approval-list, .ledger').forEach((list) => {
+    Array.from(list.children).forEach((child, i) => child.style.setProperty('--i', i));
+  });
 
   // Forms that ask before submitting (delete, redeem, ...).
   document.addEventListener('submit', (e) => {

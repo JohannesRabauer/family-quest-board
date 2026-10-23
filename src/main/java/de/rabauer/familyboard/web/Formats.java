@@ -44,6 +44,11 @@ public class Formats {
         return date.getDayOfWeek().getDisplayName(TextStyle.FULL, locale);
     }
 
+    /** How far {@code value} is towards {@code total}, 0 to 100. */
+    static int percentOf(Integer value, Integer total) {
+        return total == null || total <= 0 ? 100 : Math.max(0, Math.min(100, value * 100 / total));
+    }
+
     static int number(DayOfWeek day) {
         return day.getValue();
     }

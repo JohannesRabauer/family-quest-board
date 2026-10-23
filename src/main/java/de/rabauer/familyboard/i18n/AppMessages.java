@@ -552,4 +552,46 @@ public interface AppMessages {
 
     @Message
     String error_points_zero();
+
+    @Message
+    String anim_all_done_title();
+
+    @Message
+    String anim_all_done_text();
+
+    @Message
+    String anim_points_gained();
+
+    @Message
+    String catalog_new_chore();
+
+    @Message
+    String catalog_edit_chore();
+
+    @Message
+    String catalog_new_reward();
+
+    @Message
+    String catalog_edit_reward();
+
+    @Message
+    String catalog_chore_hint();
+
+    @Message
+    String catalog_reward_hint();
+
+    @Message
+    String catalog_active();
+
+    @Message
+    String catalog_hidden();
+
+    @Message
+    String catalog_delete_confirm();
+
+    @Message
+    String field_emoji_custom();
+
+    @Message
+    String chores_intro_parent();
 }

@@ -51,8 +51,11 @@ public class RewardResource {
 
     @GET
     @Path("chores")
-    public TemplateInstance chores() {
-        return views.page(chores, "chores").data("chores", Chore.listActive());
+    public TemplateInstance chores(@RestQuery Long saved) {
+        boolean parent = views.me().isParent();
+        return views.page(chores, "chores")
+                .data("chores", parent ? Chore.listAllSorted() : Chore.listActive())
+                .data("saved", saved == null ? 0L : saved);
     }
 
     @POST
@@ -64,10 +67,11 @@ public class RewardResource {
 
     @GET
     @Path("shop")
-    public TemplateInstance shop(@RestQuery boolean redeemed) {
+    public TemplateInstance shop(@RestQuery boolean redeemed, @RestQuery Long saved) {
         AppUser me = views.me();
         return views.page(shop, "shop")
-                .data("rewards", Reward.listActive())
+                .data("rewards", me.isParent() ? Reward.listAllSorted() : Reward.listActive())
+                .data("saved", saved == null ? 0L : saved)
                 .data("pending", PointEntry.list("user = ?1 and reason = ?2 and confirmed = false order by createdAt", me, PointReason.REDEEM))
                 .data("redeemed", redeemed);
     }

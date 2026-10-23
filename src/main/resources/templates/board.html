@@ -19,7 +19,7 @@
     </div>
   </div>
   {#if board.total > 0}
-  <div class="progress" role="progressbar" aria-valuenow="{board.percentDone}" aria-valuemin="0" aria-valuemax="100" title="{msg:board_progress(board.done.size, board.total)}">
+  <div class="progress{#if board.percentDone == 100} complete{/if}" role="progressbar" aria-valuenow="{board.percentDone}" aria-valuemin="0" aria-valuemax="100" title="{msg:board_progress(board.done.size, board.total)}">
     <span style="width:{board.percentDone}%"></span>
   </div>
   {/if}
@@ -27,7 +27,7 @@
 
 {#if !board.editable}<p class="note">👀 {msg:board_readonly}</p>{/if}
 
-<section class="board" data-date="{date}">
+<section class="board" data-date="{date}" data-owner="{board.owner.id}" data-msg-done-title="{msg:anim_all_done_title}" data-msg-done-text="{msg:anim_all_done_text}">
   {#column status='TODO' cls='todo' cards=board.todo board=board /}
   {#column status='DOING' cls='doing' cards=board.doing board=board /}
   {#column status='DONE' cls='done' cards=board.done board=board /}

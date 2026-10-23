@@ -648,14 +648,194 @@ label.check { display: inline-flex; align-items: center; gap: 6px; font-weight: 
 
 .confetti i {
   position: absolute;
-  top: -12px;
+  top: -16px;
   width: 10px;
   height: 14px;
   border-radius: 3px;
-  animation: fall linear forwards;
+  animation: fall cubic-bezier(.25, .6, .5, 1) forwards;
 }
 
-@keyframes fall { to { top: 105vh; transform: rotate(720deg) translateX(40px); } }
+.confetti i.round { width: 10px; height: 10px; border-radius: 50%; }
+.confetti i.star { width: auto; height: auto; font-size: 22px; font-style: normal; background: none; }
+
+@keyframes fall {
+  0% { top: -16px; transform: translateX(0) rotate(0); }
+  100% { top: 105vh; transform: translateX(var(--drift, 40px)) rotate(900deg); }
+}
+
+/* ---------- Motivation: celebrations and little moments ---------- */
+.toast.gold { background: linear-gradient(135deg, #f5a800, #ff922b); color: #fff; }
+
+/* Cards and tiles pop in one after the other. */
+.card-list > *, .tiles > *, .family-grid > *, .approval-list > *, .ledger > * {
+  animation: pop-in .45s cubic-bezier(.34, 1.56, .64, 1) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@keyframes pop-in { from { opacity: 0; transform: translateY(14px) scale(.92); } }
+
+/* A finished card jumps and glows; a started one wiggles. */
+.card.celebrate { animation: celebrate .8s cubic-bezier(.34, 1.56, .64, 1); }
+.card.wiggle { animation: wiggle .5s ease; }
+
+@keyframes celebrate {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.12) rotate(-2deg); box-shadow: 0 0 0 6px rgba(81, 207, 102, .45), var(--shadow); }
+  60% { transform: scale(.96) rotate(1deg); }
+  100% { transform: scale(1); }
+}
+
+@keyframes wiggle {
+  20% { transform: rotate(-3deg); }
+  40% { transform: rotate(3deg); }
+  60% { transform: rotate(-2deg); }
+  80% { transform: rotate(1deg); }
+}
+
+/* Emojis come alive on hover/tap. */
+.card:hover .emoji, .tile:hover .tile-emoji, .card:active .emoji { animation: jump .6s ease; }
+.tile-emoji { display: inline-block; transition: transform .2s ease; }
+.tile-emoji.pop, .chip.pop { animation: jump .5s ease; }
+
+@keyframes jump {
+  30% { transform: translateY(-10px) scale(1.2) rotate(-8deg); }
+  60% { transform: translateY(0) scale(.95); }
+}
+
+.advance:hover { animation: nudge .6s ease infinite; }
+
+@keyframes nudge { 50% { transform: translateX(4px); } }
+
+/* "+5 ⭐" floating up from a card, stars bursting out. */
+.float-text {
+  position: fixed;
+  z-index: 70;
+  transform: translate(-50%, 0);
+  color: var(--gold);
+  font-size: 1.6rem;
+  font-weight: 900;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+  pointer-events: none;
+  animation: float-up 1.5s ease-out forwards;
+}
+
+@keyframes float-up {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(.6); }
+  15% { opacity: 1; transform: translate(-50%, -10px) scale(1.2); }
+  100% { opacity: 0; transform: translate(-50%, -90px) scale(1); }
+}
+
+.burst-star {
+  position: fixed;
+  z-index: 70;
+  font-size: 1.1rem;
+  pointer-events: none;
+  animation: burst .85s ease-out forwards;
+}
+
+@keyframes burst {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(.4); }
+  to { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2); }
+}
+
+/* Points pill bumps when the balance grew; the streak flame flickers. */
+.pill.bump { animation: bump .6s cubic-bezier(.34, 1.56, .64, 1); }
+
+@keyframes bump { 40% { transform: scale(1.35); box-shadow: 0 0 0 6px rgba(245, 168, 0, .35); } }
+
+.pill.streak { animation: flicker 2.4s ease-in-out infinite; }
+
+@keyframes flicker {
+  0%, 100% { transform: rotate(0) scale(1); }
+  25% { transform: rotate(-3deg) scale(1.05); }
+  50% { transform: rotate(2deg) scale(.98); }
+  75% { transform: rotate(-1deg) scale(1.04); }
+}
+
+/* Progress bar shimmers while filling and glows when the day is done. */
+.progress span {
+  background-image: linear-gradient(90deg, var(--done), #94d82d),
+    linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%);
+  background-blend-mode: overlay;
+  background-size: 100% 100%, 200% 100%;
+  animation: shimmer 2.5s linear infinite;
+}
+
+.progress.complete span { background-image: linear-gradient(90deg, #fcc419, #ff922b, #ff6bb5, #cc5de8); background-size: 300% 100%; animation: rainbow 3s linear infinite; }
+.progress.complete { box-shadow: 0 0 14px rgba(252, 196, 25, .6); }
+
+@keyframes shimmer { from { background-position: 0 0, 200% 0; } to { background-position: 0 0, -200% 0; } }
+@keyframes rainbow { to { background-position: 300% 0; } }
+
+/* The "all done" overlay with a bouncing trophy. */
+.celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 10, 40, .45);
+  animation: fade-in .3s ease;
+  transition: opacity .6s ease;
+}
+
+.celebration.hide { opacity: 0; }
+
+.celebration-card {
+  padding: 28px 32px;
+  border-radius: 28px;
+  background: var(--surface);
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+  animation: pop-in .6s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.celebration-card h2 { font-size: 1.8rem; margin: 8px 0 4px; }
+.trophy { font-size: 5rem; animation: trophy 1s cubic-bezier(.34, 1.56, .64, 1) infinite alternate; }
+
+@keyframes trophy { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-16px) rotate(6deg) scale(1.08); } }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* Shop: how close a kid is to a reward. */
+.save-progress { width: 100%; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.save-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gold), #ff922b); transition: width .6s ease; }
+
+/* Gentle breathing on the "new task" button and freshly saved tiles. */
+.fab { animation: breathe 3s ease-in-out infinite; }
+
+@keyframes breathe { 50% { transform: scale(1.05); box-shadow: 0 14px 30px rgba(124, 92, 255, .5); } }
+
+.tile.just-saved { animation: pop-in .45s both, glow 1.6s ease 2; }
+
+@keyframes glow { 50% { box-shadow: 0 0 0 6px rgba(124, 92, 255, .45), var(--shadow); } }
+
+/* ---------- Catalog editor ---------- */
+.tile { position: relative; }
+.tile.inactive { opacity: .55; filter: grayscale(.6); }
+
+.tile-edit {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.catalog-form .preview { max-width: 220px; margin: 12px auto 18px; border: 2px dashed var(--line); }
+.stepper { display: flex; align-items: center; gap: 8px; }
+.stepper .num { max-width: 110px; text-align: center; font-size: 1.2rem; font-weight: 800; }
+.emoji-opt.custom span { font-size: 1.1rem; }
+.delete-form { margin-top: 18px; text-align: right; }
+
+.catalog-list { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
+.catalog-list a { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: var(--surface-2); color: var(--text); text-decoration: none; font-weight: 700; }
+.catalog-list .emoji { font-size: 1.4rem; }
+.catalog-list .inactive { opacity: .55; }
 @keyframes pop { from { transform: scale(.9); opacity: 0; } }
 @keyframes bob { 50% { transform: translateY(-8px) rotate(-4deg); } }
 @keyframes ring { 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }

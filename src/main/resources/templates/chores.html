@@ -2,15 +2,20 @@
 {#title}{msg:nav_chores}{/title}
 <section class="board-head">
   <h1>🧩 {msg:chores_title}</h1>
-  <p class="muted">{msg:chores_intro}</p>
+  <p class="muted">{#if me.isParent}{msg:chores_intro_parent}{#else}{msg:chores_intro}{/if}</p>
+  {#if me.isParent}<a class="btn primary" href="/chores/new">＋ {msg:catalog_new_chore}</a>{/if}
 </section>
 <section class="tiles">
   {#for c in chores}
-  <div class="tile">
+  <div class="tile pop-in{#if !c.active} inactive{/if}{#if c.id == saved} just-saved{/if}" style="--i:{c_index}">
+    {#if me.isParent}<a class="tile-edit" href="/chores/{c.id}/edit" title="{msg:edit}" aria-label="{msg:edit}">✏️</a>{/if}
     <div class="tile-emoji">{c.emoji ?: '🧩'}</div>
     <h2>{c.title}</h2>
     <p class="chip gold">⭐ {c.points}</p>
+    {#if !c.active}<p class="chip">🙈 {msg:catalog_hidden}</p>
+    {#else}
     <form method="post" action="/chores/{c.id}/pick"><button class="btn primary">🙋 {msg:chores_pick}</button></form>
+    {/if}
   </div>
   {/for}
   {#if chores.isEmpty}<p class="muted">{msg:chores_empty}</p>{/if}

@@ -3,6 +3,7 @@
 <section class="board-head">
   <h1>🎁 {msg:shop_title}</h1>
   <p class="muted">{#if me.isChild}{msg:shop_intro(balance)}{#else}{msg:shop_intro_parent}{/if}</p>
+  {#if me.isParent}<a class="btn primary" href="/shop/new">＋ {msg:catalog_new_reward}</a>{/if}
 </section>
 
 {#if redeemed}<p class="note success">🎉 {msg:shop_redeemed}</p>{/if}
@@ -18,11 +19,14 @@
 
 <section class="tiles">
   {#for r in rewards}
-  <div class="tile{#if me.isChild && balance < r.cost} too-expensive{/if}">
+  <div class="tile pop-in{#if me.isChild && balance < r.cost} too-expensive{/if}{#if !r.active} inactive{/if}{#if r.id == saved} just-saved{/if}" style="--i:{r_index}">
+    {#if me.isParent}<a class="tile-edit" href="/shop/{r.id}/edit" title="{msg:edit}" aria-label="{msg:edit}">✏️</a>{/if}
     <div class="tile-emoji">{r.emoji ?: '🎁'}</div>
     <h2>{r.title}</h2>
     <p class="chip gold">⭐ {r.cost}</p>
+    {#if !r.active}<p class="chip">🙈 {msg:catalog_hidden}</p>{/if}
     {#if me.isChild}
+    <div class="save-progress" title="{balance} / {r.cost}"><span style="width:{balance.percentOf(r.cost)}%"></span></div>
     <form method="post" action="/shop/{r.id}/redeem" data-confirm="{msg:shop_confirm(r.title, r.cost)}">
       <button class="btn primary"{#if balance < r.cost} disabled{/if}>{#if balance < r.cost}{msg:shop_missing(r.cost.minus(balance))}{#else}🛒 {msg:shop_redeem}{/if}</button>
     </form>

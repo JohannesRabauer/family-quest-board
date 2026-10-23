@@ -45,9 +45,36 @@
     card.dataset.status = result.status;
     if (result.status === 'DONE') {
       card.querySelector('.advance')?.remove();
-      window.fqb.confetti();
+      card.classList.remove('celebrate');
+      void card.offsetWidth; // restart the animation
+      card.classList.add('celebrate');
+      const points = parseInt(card.dataset.points, 10) || 0;
+      if (points > 0) { window.fqb.floatText(card, '+' + points + ' ⭐'); }
+      window.fqb.burst(card);
+      if (!checkAllDone()) { window.fqb.confetti(); }
+    } else if (result.status === 'DOING') {
+      card.classList.remove('wiggle');
+      void card.offsetWidth;
+      card.classList.add('wiggle');
     }
     updateCounts();
+  }
+
+  // Everything on today's board is done: the big celebration, once per board and day.
+  function checkAllDone() {
+    const board = document.querySelector('.board');
+    if (!board) { return false; }
+    const total = board.querySelectorAll('.card').length;
+    const open = board.querySelectorAll('.card-list[data-status="TODO"] .card, .card-list[data-status="DOING"] .card').length;
+    if (total === 0 || open > 0) { return false; }
+    const key = 'fqb-alldone-' + (board.dataset.owner || '') + '-' + board.dataset.date;
+    try {
+      if (sessionStorage.getItem(key)) { return false; }
+      sessionStorage.setItem(key, '1');
+    } catch (e) { /* ignore */ }
+    document.querySelector('.board-head .progress')?.classList.add('complete');
+    window.fqb.celebrate(board.dataset.msgDoneTitle || '🏆', board.dataset.msgDoneText || '');
+    return true;
   }
 
   // Drag and drop with SortableJS.
@@ -110,4 +137,9 @@
     });
   }
   updateBadge();
+  const pageBoard = document.querySelector('.board');
+  if (pageBoard && pageBoard.querySelectorAll('.card').length > 0
+      && pageBoard.querySelectorAll('.card-list[data-status="TODO"] .card, .card-list[data-status="DOING"] .card').length === 0) {
+    document.querySelector('.board-head .progress')?.classList.add('complete');
+  }
 })();

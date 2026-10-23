@@ -97,62 +97,6 @@ public class AdminResource {
     }
 
     @POST
-    @Path("chores")
-    @Transactional
-    public Response addChore(@RestForm String title, @RestForm String emoji, @RestForm int points) {
-        Chore chore = new Chore();
-        chore.title = required(title, 200);
-        chore.emoji = optional(emoji);
-        chore.points = Math.max(0, points);
-        chore.persist();
-        return Views.redirect("/admin#chores");
-    }
-
-    @POST
-    @Path("chores/{id}")
-    @Transactional
-    public Response updateChore(@RestPath long id, @RestForm String title, @RestForm String emoji,
-            @RestForm int points, @RestForm boolean active) {
-        Chore chore = Chore.findById(id);
-        if (chore == null) {
-            throw new BusinessException("error_not_found");
-        }
-        chore.title = required(title, 200);
-        chore.emoji = optional(emoji);
-        chore.points = Math.max(0, points);
-        chore.active = active;
-        return Views.redirect("/admin#chores");
-    }
-
-    @POST
-    @Path("rewards")
-    @Transactional
-    public Response addReward(@RestForm String title, @RestForm String emoji, @RestForm int cost) {
-        Reward reward = new Reward();
-        reward.title = required(title, 200);
-        reward.emoji = optional(emoji);
-        reward.cost = Math.max(1, cost);
-        reward.persist();
-        return Views.redirect("/admin#rewards");
-    }
-
-    @POST
-    @Path("rewards/{id}")
-    @Transactional
-    public Response updateReward(@RestPath long id, @RestForm String title, @RestForm String emoji,
-            @RestForm int cost, @RestForm boolean active) {
-        Reward reward = Reward.findById(id);
-        if (reward == null) {
-            throw new BusinessException("error_not_found");
-        }
-        reward.title = required(title, 200);
-        reward.emoji = optional(emoji);
-        reward.cost = Math.max(1, cost);
-        reward.active = active;
-        return Views.redirect("/admin#rewards");
-    }
-
-    @POST
     @Path("recurring/{id}/stop")
     public Response stopRecurring(@RestPath long id) {
         tasks.stopTemplate(id);
@@ -179,7 +123,4 @@ public class AdminResource {
         return v.length() > max ? v.substring(0, max) : v;
     }
 
-    private static String optional(String value) {
-        return value == null || value.isBlank() ? null : value.strip();
-    }
 }

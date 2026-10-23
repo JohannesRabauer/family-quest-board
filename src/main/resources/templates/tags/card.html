@@ -1,4 +1,4 @@
-<article class="card{#if card.task.status.name == 'APPROVED'} approved{/if}{#if !card.canMove} locked{/if}{#if card.task.isOverdue} overdue{/if}" data-id="{card.task.id}" data-status="{card.task.status.name}"{#if card.task.timeOfDay} data-time="{card.task.timeOfDay.hm}"{/if} data-title="{card.task.title}" style="--accent:{card.task.assignee.color}">
+<article class="card{#if card.task.status.name == 'APPROVED'} approved{/if}{#if !card.canMove} locked{/if}{#if card.task.isOverdue} overdue{/if}" data-id="{card.task.id}" data-status="{card.task.status.name}"{#if card.task.timeOfDay} data-time="{card.task.timeOfDay.hm}"{/if} data-title="{card.task.title}" data-points="{card.task.points}" style="--accent:{card.task.assignee.color}">
   <div class="card-head">
     <span class="emoji" aria-hidden="true">{card.task.emoji ?: '📌'}</span>
     <a class="title" href="/tasks/{card.task.id}">{card.task.title}</a>

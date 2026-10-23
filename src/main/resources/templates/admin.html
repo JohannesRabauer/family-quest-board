@@ -44,44 +44,18 @@
 
 <section class="panel" id="chores">
   <h2>🧩 {msg:admin_chores}</h2>
-  <div class="edit-list">
-    {#for c in chores}
-    <form method="post" action="/admin/chores/{c.id}" class="edit-row{#if !c.active} inactive{/if}">
-      <input name="emoji" value="{c.emoji ?: ''}" class="emoji-input" maxlength="16" aria-label="{msg:field_emoji}">
-      <input name="title" value="{c.title}" required maxlength="200" aria-label="{msg:field_title}">
-      <input type="number" name="points" value="{c.points}" min="0" class="num" aria-label="{msg:field_points}">
-      <label class="check"><input type="checkbox" name="active" value="true"{#if c.active} checked{/if}> {msg:field_active}</label>
-      <button class="btn small">💾</button>
-    </form>
-    {/for}
-  </div>
-  <form method="post" action="/admin/chores" class="form row">
-    <label>{msg:field_emoji}<input name="emoji" class="emoji-input" maxlength="16" placeholder="🐕"></label>
-    <label>{msg:field_title}<input name="title" required maxlength="200"></label>
-    <label>{msg:field_points}<input type="number" name="points" min="0" value="10" class="num"></label>
-    <button class="btn primary">＋ {msg:add}</button>
-  </form>
+  <ul class="catalog-list">
+    {#for c in chores}<li class="{#if !c.active}inactive{/if}"><a href="/chores/{c.id}/edit"><span class="emoji">{c.emoji ?: '🧩'}</span> {c.title} <span class="chip gold">⭐ {c.points}</span>{#if !c.active} <span class="chip">🙈</span>{/if}</a></li>{/for}
+  </ul>
+  <a class="btn primary" href="/chores/new">＋ {msg:catalog_new_chore}</a>
 </section>
 
 <section class="panel" id="rewards">
   <h2>🎁 {msg:admin_rewards}</h2>
-  <div class="edit-list">
-    {#for r in rewards}
-    <form method="post" action="/admin/rewards/{r.id}" class="edit-row{#if !r.active} inactive{/if}">
-      <input name="emoji" value="{r.emoji ?: ''}" class="emoji-input" maxlength="16" aria-label="{msg:field_emoji}">
-      <input name="title" value="{r.title}" required maxlength="200" aria-label="{msg:field_title}">
-      <input type="number" name="cost" value="{r.cost}" min="1" class="num" aria-label="{msg:field_cost}">
-      <label class="check"><input type="checkbox" name="active" value="true"{#if r.active} checked{/if}> {msg:field_active}</label>
-      <button class="btn small">💾</button>
-    </form>
-    {/for}
-  </div>
-  <form method="post" action="/admin/rewards" class="form row">
-    <label>{msg:field_emoji}<input name="emoji" class="emoji-input" maxlength="16" placeholder="📺"></label>
-    <label>{msg:field_title}<input name="title" required maxlength="200"></label>
-    <label>{msg:field_cost}<input type="number" name="cost" min="1" value="20" class="num"></label>
-    <button class="btn primary">＋ {msg:add}</button>
-  </form>
+  <ul class="catalog-list">
+    {#for r in rewards}<li class="{#if !r.active}inactive{/if}"><a href="/shop/{r.id}/edit"><span class="emoji">{r.emoji ?: '🎁'}</span> {r.title} <span class="chip gold">⭐ {r.cost}</span>{#if !r.active} <span class="chip">🙈</span>{/if}</a></li>{/for}
+  </ul>
+  <a class="btn primary" href="/shop/new">＋ {msg:catalog_new_reward}</a>
 </section>
 
 <section class="panel" id="recurring">
