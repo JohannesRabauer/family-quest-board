@@ -36,6 +36,28 @@ class SecurityTest {
     }
 
     @Test
+    void crossSiteFormPostsAreBlocked() {
+        // Another site (even a sibling subdomain) cannot post forms with the family's session.
+        as(KID).header("Origin", "https://www.rabauer.dev").formParam("lang", "en").post("/me/locale").then().statusCode(403);
+        as(KID).header("Origin", "null").formParam("lang", "en").post("/me/locale").then().statusCode(403);
+        as(KID).header("Referer", "https://evil.example/page").formParam("lang", "en").post("/me/locale").then().statusCode(403);
+        // The app's own pages still work.
+        as(KID).header("Origin", "http://localhost:8081").formParam("lang", "de").post("/me/locale").then().statusCode(303);
+        as(KID).header("Referer", "http://localhost:8081/me").formParam("lang", "de").post("/me/locale").then().statusCode(303);
+    }
+
+    @Test
+    void securityHeadersAreSet() {
+        given().get("/bye").then().statusCode(200)
+                .header("Content-Security-Policy", containsString("script-src 'self';"))
+                .header("Content-Security-Policy", containsString("frame-ancestors 'none'"))
+                .header("X-Frame-Options", "DENY")
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Referrer-Policy", "same-origin")
+                .header("Strict-Transport-Security", containsString("max-age="));
+    }
+
+    @Test
     void logoutClearsTheSession() {
         given().redirects().follow(false).get("/logout").then()
                 .statusCode(303)

@@ -168,6 +168,11 @@
     toast(e.detail.xhr.responseText || window.fqb.errorText(), 'error');
   });
   document.addEventListener('htmx:afterSwap', () => document.getElementById('no-comments')?.remove());
+  document.addEventListener('htmx:afterRequest', (e) => {
+    if (e.detail.successful && e.target.matches('[data-reset-after]')) { e.target.reset(); }
+  });
+  // The CSP forbids eval, so htmx must not evaluate hx-on / js: attributes either.
+  if (window.htmx) { window.htmx.config.allowEval = false; window.htmx.config.includeIndicatorStyles = false; }
 
   // Celebrate after picking a chore or redeeming something.
   const params = new URLSearchParams(location.search);

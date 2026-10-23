@@ -42,8 +42,7 @@
   </ul>
   {#if comments.isEmpty}<p class="muted" id="no-comments">{msg:comments_empty}</p>{/if}
   <form method="post" action="/tasks/{t.id}/comments" class="comment-form"
-        hx-post="/tasks/{t.id}/comments" hx-target="#comment-list" hx-swap="beforeend"
-        hx-on::after-request="if(event.detail.successful) this.reset()">
+        hx-post="/tasks/{t.id}/comments" hx-target="#comment-list" hx-swap="beforeend" data-reset-after>
     <textarea name="text" rows="2" required maxlength="2000" placeholder="{msg:comment_hint}"></textarea>
     <button class="btn primary">{msg:comment_send}</button>
   </form>
