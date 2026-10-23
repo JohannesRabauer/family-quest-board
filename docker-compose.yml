@@ -14,21 +14,22 @@ services:
     volumes:
       - ./data:/data
       - ./backups:/backups
-    expose:
-      - "8080"
+    # Localhost only: Caddy (host network) proxies to it, and the SSH tunnel reaches it.
+    ports:
+      - "127.0.0.1:8090:8080"
     mem_limit: 450m
 
+  # Caddy runs on the host network so it can reach every app that listens on the Pi's localhost
+  # (this app on 8090, other stacks such as Postiz). Extra sites: *.caddy files in CADDY_SITES_DIR.
   caddy:
-    image: caddy:2
+    image: caddy:2.11
     restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
+    network_mode: host
     environment:
       FAMILY_DOMAIN: ${FAMILY_DOMAIN:?set FAMILY_DOMAIN in .env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${CADDY_SITES_DIR:-./caddy-sites}:/etc/caddy/sites:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:

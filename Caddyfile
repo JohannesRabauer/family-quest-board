@@ -1,5 +1,8 @@
-# Caddy gets and renews the HTTPS certificate for FAMILY_DOMAIN automatically.
+# Caddy gets and renews the HTTPS certificates automatically.
 {$FAMILY_DOMAIN} {
 	encode zstd gzip
-	reverse_proxy app:8080
+	reverse_proxy localhost:8090
 }
+
+# Further sites on the same Pi (e.g. postiz.caddy from the social-publisher repo).
+import /etc/caddy/sites/*.caddy
