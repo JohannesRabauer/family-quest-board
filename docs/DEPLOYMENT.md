@@ -29,6 +29,16 @@ Google login and Web Push need a real hostname with HTTPS. Options:
 - **Cloudflare Tunnel**: point the tunnel at `http://app:8080` (or at Caddy) and set `FAMILY_DOMAIN` to the tunnel hostname.
 - **Tailscale**: works only inside your tailnet; use the `*.ts.net` name with HTTPS enabled.
 
+### Without a domain: tunnel mode
+
+`docker-compose.tunnel.yml` runs only the app, on the Pi's `127.0.0.1:8090`, with no Caddy. From the laptop:
+
+```bash
+ssh -N -L 8090:localhost:8090 pi4
+```
+
+The app is then at http://localhost:8090, and the Google redirect URI is `http://localhost:8090/login/callback` (Google allows plain http for localhost only). Phones can't use it this way, and Web Push needs HTTPS, so this is for trying it out.
+
 ## 3. Google OAuth client
 
 1. Google Cloud Console → APIs & Services → OAuth consent screen: set it up (External, testing mode is fine; add the family's Google accounts as test users).

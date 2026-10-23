@@ -1,0 +1,21 @@
+# App only, no Caddy: listens on the Pi's localhost:8090 and is reached through an SSH tunnel
+# (ssh -N -L 8090:localhost:8090 pi4), so it is http://localhost:8090 on the laptop.
+# Google accepts plain-http redirect URIs only for localhost, which makes this work without a domain.
+# Use docker-compose.yml (with Caddy) once the Pi has a public HTTPS hostname.
+services:
+  app:
+    image: family-quest-board:latest
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    env_file: .env
+    environment:
+      FAMILY_DATA_DIR: /data
+      FAMILY_BACKUP_DIR: /backups
+      FORCE_HTTPS_REDIRECT: "false"
+      TZ: ${FAMILY_ZONE:-Europe/Berlin}
+    volumes:
+      - ./data:/data
+      - ./backups:/backups
+    ports:
+      - "127.0.0.1:8090:8080"
+    mem_limit: 600m

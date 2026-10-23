@@ -12,8 +12,10 @@ Write-Host "==> Building the application (Maven)" -ForegroundColor Cyan
 if ($LASTEXITCODE -ne 0) { throw "Maven build failed" }
 
 Write-Host "==> Building $Image for linux/arm64" -ForegroundColor Cyan
-docker buildx build --platform linux/arm64 -t $Image --output "type=docker,dest=family-quest-board-arm64.tar" .
+docker buildx build --platform linux/arm64 -t $Image --load .
 if ($LASTEXITCODE -ne 0) { throw "Docker build failed" }
+docker save $Image -o family-quest-board-arm64.tar
+if ($LASTEXITCODE -ne 0) { throw "docker save failed" }
 
 if ($PiHost -ne "") {
     Write-Host "==> Copying image to $PiHost and loading it" -ForegroundColor Cyan
