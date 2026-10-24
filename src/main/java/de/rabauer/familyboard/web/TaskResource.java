@@ -9,14 +9,17 @@ import java.util.Map;
 import org.jboss.resteasy.reactive.RestForm;
 import org.jboss.resteasy.reactive.RestPath;
 import org.jboss.resteasy.reactive.RestQuery;
+import org.jboss.resteasy.reactive.multipart.FileUpload;
 
 import de.rabauer.familyboard.model.AppUser;
 import de.rabauer.familyboard.model.Task;
+import de.rabauer.familyboard.model.TaskAttachment;
 import de.rabauer.familyboard.model.TaskComment;
 import de.rabauer.familyboard.model.TaskStatus;
 import de.rabauer.familyboard.security.Roles;
 import de.rabauer.familyboard.service.BusinessException;
 import de.rabauer.familyboard.service.Permissions;
+import de.rabauer.familyboard.service.AttachmentService;
 import de.rabauer.familyboard.service.TaskForm;
 import de.rabauer.familyboard.service.TaskService;
 import de.rabauer.familyboard.service.TimeService;
@@ -57,6 +60,9 @@ public class TaskResource {
     @Inject
     TimeService time;
 
+    @Inject
+    AttachmentService attachments;
+
     /** Quick picks for a task's length in minutes; any other value can be typed in. */
     static final List<Integer> DURATIONS = List.of(10, 15, 30);
 
@@ -95,6 +101,9 @@ public class TaskResource {
     @POST
     public Response create(@BeanParam TaskForm form) {
         Task task = tasks.create(form, views.me());
+        if (task != null && form.photos != null) {
+            attachments.add(task.id, form.photos, views.me());
+        }
         if (task == null) {
             return Views.redirect("/board?user=" + form.assigneeId);
         }
@@ -111,7 +120,9 @@ public class TaskResource {
         Task task = tasks.find(id);
         return views.page(taskDetail, "board")
                 .data("card", boards.card(me, task))
-                .data("comments", TaskComment.listFor(task));
+                .data("comments", TaskComment.listFor(task))
+                .data("photos", TaskAttachment.listFor(task))
+                .data("canAddPhotos", AttachmentService.canAdd(me, task));
     }
 
     @POST
@@ -185,11 +196,16 @@ public class TaskResource {
         return Views.redirect("/tasks/" + id);
     }
 
-    /** Sets a running timer back to the full length (the page asks first). */
+    /** The timer's own buttons: {@code start}, {@code pause} or {@code reset} (the page asks before a reset). */
     @POST
-    @Path("{id}/timer/reset")
-    public Response resetTimer(@RestPath long id) {
-        Task task = tasks.resetTimer(id, views.me());
+    @Path("{id}/timer/{action}")
+    public Response timer(@RestPath long id, @RestPath String action) {
+        Task task = switch (action) {
+            case "start" -> tasks.startTimer(id, views.me());
+            case "pause" -> tasks.pauseTimer(id, views.me());
+            case "reset" -> tasks.resetTimer(id, views.me());
+            default -> throw new BusinessException("error_not_found");
+        };
         if (views.wantsJson()) {
             return Response.ok(moved(task), MediaType.APPLICATION_JSON).build();
         }
@@ -204,6 +220,7 @@ public class TaskResource {
         Long remaining = task.remainingSeconds(time.instant());
         if (remaining != null) {
             result.put("remainingSeconds", remaining);
+            result.put("timerRunning", task.isTimerRunning());
         }
         return result;
     }
@@ -231,6 +248,17 @@ public class TaskResource {
         LocalDate day = date == null || date.isBlank() ? null : views.dateOrToday(date);
         Task task = tasks.plan(id, day, views.me());
         return views.back("/board?user=" + task.assignee.id);
+    }
+
+    /** One or more photos ({@code photos}); scripts get JSON, plain form posts go back to the task. */
+    @POST
+    @Path("{id}/photos")
+    public Response upload(@RestPath long id, @RestForm("photos") List<FileUpload> photos) {
+        List<TaskAttachment> added = attachments.add(id, photos, views.me());
+        if (views.wantsJson()) {
+            return Response.ok(Map.of("ids", added.stream().map(a -> a.id).toList()), MediaType.APPLICATION_JSON).build();
+        }
+        return Views.redirect("/tasks/" + id + "#photos");
     }
 
     @POST

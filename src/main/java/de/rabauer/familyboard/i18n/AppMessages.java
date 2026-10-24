@@ -626,6 +626,18 @@ public interface AppMessages {
     String timer_of();
 
     @Message
+    String timer_start();
+
+    @Message
+    String timer_continue();
+
+    @Message
+    String timer_pause();
+
+    @Message
+    String timer_paused();
+
+    @Message
     String timer_reset();
 
     @Message
@@ -636,4 +648,49 @@ public interface AppMessages {
 
     @Message
     String push_timer_body();
+
+    @Message
+    String photos_title();
+
+    @Message
+    String photos_add();
+
+    @Message
+    String photos_empty();
+
+    @Message
+    String photos_delete_confirm();
+
+    @Message
+    String photos_uploading();
+
+    @Message
+    String photos_uploaded();
+
+    @Message
+    String photos_by();
+
+    @Message
+    String photos_close();
+
+    @Message
+    String photos_prev();
+
+    @Message
+    String photos_next();
+
+    @Message
+    String field_photos();
+
+    @Message
+    String field_photos_hint();
+
+    @Message
+    String error_image_type();
+
+    @Message
+    String error_image_too_big();
+
+    @Message
+    String error_too_many_photos();
 }

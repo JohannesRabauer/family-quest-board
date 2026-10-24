@@ -59,11 +59,14 @@ class TimerAlarmTest {
         notifier.sendTimerAlarms();
         assertTrue(task(finished).timerNotified);
 
-        // ... until the timer is restarted.
+        // ... until the timer is reset (stopped, full time) and started again.
         tasks.resetTimer(finished, kid());
-        Task restarted = task(finished);
-        assertFalse(restarted.timerNotified);
-        assertTrue(restarted.startedAt.isAfter(Instant.now().minusSeconds(5)));
+        Task reset = task(finished);
+        assertFalse(reset.timerNotified);
+        assertNull(reset.startedAt, "a reset timer is stopped");
+        assertEquals(600L, reset.remainingSeconds(time.instant()));
+        tasks.startTimer(finished, kid());
+        assertTrue(task(finished).startedAt.isAfter(Instant.now().minusSeconds(5)));
         notifier.sendTimerAlarms();
         assertFalse(task(finished).timerNotified, "full time again");
     }
@@ -84,19 +87,57 @@ class TimerAlarmTest {
     }
 
     @Test
-    void timersOnlyRunInDoing() {
+    void timerIsIndependentOfTheTasksColumn() {
         long id = doingTask(10, 0);
+        tasks.resetTimer(id, kid());
         tasks.move(id, TaskStatus.TODO, java.util.List.of(), kid());
-        assertNull(task(id).startedAt, "back to To do stops the timer");
-        assertNull(task(id).remainingSeconds(time.instant()));
-        assertThrows(BusinessException.class, () -> tasks.resetTimer(id, kid()));
+        tasks.step(id, TaskStatus.DOING, kid());
+        assertNull(task(id).startedAt, "starting the task does not start the timer");
 
-        tasks.step(id, TaskStatus.DOING, parent());
-        assertTrue(task(id).remainingSeconds(time.instant()) > 590, "parents can start a kid's task");
+        tasks.startTimer(id, parent());
+        assertTrue(task(id).isTimerRunning(), "parents can run a kid's timer");
+        tasks.move(id, TaskStatus.TODO, java.util.List.of(), kid());
+        assertTrue(task(id).isTimerRunning(), "moving the card does not stop it");
+        tasks.step(id, TaskStatus.DOING, kid());
         tasks.step(id, TaskStatus.DONE, kid());
-        assertNull(task(id).remainingSeconds(time.instant()), "finished tasks have no timer");
-        assertThrows(BusinessException.class, () -> tasks.step(id, TaskStatus.DOING, kid()));
-        assertThrows(RuntimeException.class, () -> tasks.step(id, TaskStatus.DONE, kid2()), "not your task");
+        assertTrue(task(id).isTimerRunning(), "finishing the task does not stop it");
+        assertThrows(RuntimeException.class, () -> tasks.pauseTimer(id, kid2()), "not your task");
+
+        // Running out does not finish the task either.
+        QuarkusTransaction.requiringNew().run(() -> {
+            Task task = Task.findById(id);
+            task.status = TaskStatus.DOING;
+            task.startedAt = task.startedAt.minusSeconds(3600);
+        });
+        notifier.sendTimerAlarms();
+        assertEquals(TaskStatus.DOING, task(id).status);
+        assertEquals(0L, task(id).remainingSeconds(time.instant()));
+    }
+
+    @Test
+    void pauseKeepsTheTimeUsedAndStartContinues() {
+        long id = doingTask(10, 4 * 60);
+        tasks.pauseTimer(id, kid());
+        Task paused = task(id);
+        assertNull(paused.startedAt);
+        assertTrue(paused.isTimerPaused());
+        assertEquals(6 * 60, paused.remainingSeconds(time.instant()), 2);
+        assertEquals(6 * 60, task(id).remainingSeconds(time.instant().plusSeconds(3600)), 2, "a paused timer does not run");
+
+        tasks.startTimer(id, kid());
+        assertTrue(task(id).isTimerRunning());
+        assertEquals(6 * 60, task(id).remainingSeconds(time.instant()), 2, "continues where it stopped");
+        assertEquals(task(id).startedAt.plusSeconds(6 * 60), task(id).timerEndsAt());
+
+        // A timer that ran out starts again from the full length.
+        QuarkusTransaction.requiringNew().run(() -> Task.<Task>findById(id).startedAt = Task.<Task>findById(id).startedAt.minusSeconds(3600));
+        tasks.pauseTimer(id, kid());
+        assertEquals(0L, task(id).remainingSeconds(time.instant()));
+        tasks.startTimer(id, kid());
+        assertEquals(600, task(id).remainingSeconds(time.instant()), 2);
+
+        long noLength = doingTask(null, 0);
+        assertThrows(BusinessException.class, () -> tasks.startTimer(noLength, kid()));
     }
 
     @Test

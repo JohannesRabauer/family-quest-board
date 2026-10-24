@@ -3,7 +3,7 @@
 
 <section class="panel">
   <h1>{#if task}✏️ {msg:task_edit}{#else}✨ {msg:task_new}{/if}</h1>
-  <form method="post" action="{#if task}/tasks/{task.id}{#else}/tasks{/if}" class="form">
+  <form method="post" action="{#if task}/tasks/{task.id}{#else}/tasks{/if}" class="form"{#if !task} enctype="multipart/form-data"{/if}>
     <label>{msg:field_title}
       <input name="title" required maxlength="200" value="{#if task}{task.title}{/if}" placeholder="{msg:field_title_hint}" autofocus>
     </label>
@@ -45,6 +45,17 @@
     </label>
     {#else}
     <p class="muted">⭐ {msg:field_points_child}</p>
+    {/if}
+
+    {#if !task}
+    <div class="photo-field">
+      <label class="photo-pick">
+        <input type="file" name="photos" accept="image/*" multiple data-photo-input>
+        <span class="btn">📷 {msg:field_photos}</span>
+      </label>
+      <small class="muted">{msg:field_photos_hint}</small>
+      <div class="photo-previews" data-photo-previews></div>
+    </div>
     {/if}
 
     <label>{msg:field_description}

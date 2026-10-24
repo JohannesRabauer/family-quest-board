@@ -6,6 +6,7 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 
 import org.jboss.resteasy.reactive.RestForm;
+import org.jboss.resteasy.reactive.multipart.FileUpload;
 
 import de.rabauer.familyboard.model.RecurrenceRule;
 
@@ -52,6 +53,10 @@ public class TaskForm {
 
     @RestForm
     public String endDate;
+
+    /** Photos chosen in the "new task" form (one-off tasks only). */
+    @RestForm("photos")
+    public List<FileUpload> photos;
 
     public String cleanTitle() {
         String t = title == null ? "" : title.strip();

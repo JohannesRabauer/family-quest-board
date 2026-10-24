@@ -1,5 +1,10 @@
 package de.rabauer.familyboard.web;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.jboss.resteasy.reactive.RestForm;
 import org.jboss.resteasy.reactive.RestPath;
 import org.jboss.resteasy.reactive.RestQuery;
@@ -10,6 +15,7 @@ import de.rabauer.familyboard.model.PointEntry;
 import de.rabauer.familyboard.model.PointReason;
 import de.rabauer.familyboard.model.Reward;
 import de.rabauer.familyboard.model.Task;
+import de.rabauer.familyboard.model.TaskAttachment;
 import de.rabauer.familyboard.security.Roles;
 import de.rabauer.familyboard.service.BusinessException;
 import de.rabauer.familyboard.service.PointsService;
@@ -115,8 +121,16 @@ public class RewardResource {
     @Path("approvals")
     @RolesAllowed(Roles.PARENT)
     public TemplateInstance approvals() {
+        List<Task> waiting = Task.listAwaitingApproval();
+        Map<Long, List<TaskAttachment>> photos = new HashMap<>();
+        if (!waiting.isEmpty()) {
+            TaskAttachment.<TaskAttachment>list(
+                    "task in ?1 order by createdAt, id", waiting)
+                    .forEach(a -> photos.computeIfAbsent(a.task.id, id -> new ArrayList<>()).add(a));
+        }
         return views.page(approvals, "approvals")
-                .data("tasks", Task.listAwaitingApproval())
+                .data("tasks", waiting)
+                .data("photos", photos)
                 .data("redemptions", PointEntry.listPendingRedemptions());
     }
 

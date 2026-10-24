@@ -48,8 +48,11 @@ public class Task extends PanacheEntityBase {
     /** Optional length in minutes; together with {@link #startedAt} it drives the countdown. */
     public Integer durationMinutes;
 
-    /** When the task last moved to Doing; {@code null} while it is not being worked on. */
+    /** When the timer was last started; {@code null} while it is stopped or paused. */
     public Instant startedAt;
+
+    /** Seconds the timer already ran before its last pause. */
+    public int timerElapsedSeconds;
 
     /** The "time is up" push for the current timer was sent. */
     public boolean timerNotified;
@@ -80,22 +83,33 @@ public class Task extends PanacheEntityBase {
         return hasDuration() ? durationMinutes * 60L : 0;
     }
 
-    /** Seconds left on the running timer (never negative), or {@code null} when no timer runs. */
-    public Long remainingSeconds(Instant now) {
-        Instant end = timerEndsAt();
-        return end == null ? null : Math.max(0, end.getEpochSecond() - now.getEpochSecond());
+    public boolean isTimerRunning() {
+        return hasDuration() && startedAt != null;
     }
 
-    /** When the running timer ends, or {@code null} when no timer runs. */
-    public Instant timerEndsAt() {
-        if (!hasDuration() || startedAt == null || status != TaskStatus.DOING) {
+    public boolean isTimerPaused() {
+        return hasDuration() && startedAt == null && timerElapsedSeconds > 0;
+    }
+
+    /** Seconds left on the timer (never negative), or {@code null} when the task has no length. */
+    public Long remainingSeconds(Instant now) {
+        if (!hasDuration()) {
             return null;
         }
-        return startedAt.plusSeconds(durationSeconds());
+        long used = timerElapsedSeconds + (startedAt == null ? 0 : Math.max(0, now.getEpochSecond() - startedAt.getEpochSecond()));
+        return Math.max(0, durationSeconds() - used);
+    }
+
+    /** When the running timer ends, or {@code null} when it is not running. */
+    public Instant timerEndsAt() {
+        if (!isTimerRunning()) {
+            return null;
+        }
+        return startedAt.plusSeconds(durationSeconds() - timerElapsedSeconds);
     }
 
     public static List<Task> listTimersToAnnounce() {
-        return list("status = ?1 and durationMinutes > 0 and startedAt is not null and timerNotified = false", TaskStatus.DOING);
+        return list("durationMinutes > 0 and startedAt is not null and timerNotified = false");
     }
 
     public boolean isRecurring() {

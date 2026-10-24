@@ -13,9 +13,10 @@
   <script defer src="/js/htmx.min.js?v={assetVersion}"></script>
   <script defer src="/js/app.js?v={assetVersion}"></script>
   <script defer src="/js/timer.js?v={assetVersion}"></script>
+  <script defer src="/js/photos.js?v={assetVersion}"></script>
   {#insert head}{/}
 </head>
-<body data-lang="{me.locale}" data-user="{me.id}" data-msg-gained="{msg:anim_points_gained}" data-msg-due="{msg:toast_due}" data-msg-error="{msg:toast_error}" data-msg-timer-up="{msg:timer_up}">
+<body data-lang="{me.locale}" data-user="{me.id}" data-msg-gained="{msg:anim_points_gained}" data-msg-due="{msg:toast_due}" data-msg-error="{msg:toast_error}" data-msg-timer-up="{msg:timer_up}" data-msg-uploading="{msg:photos_uploading}" data-msg-close="{msg:photos_close}" data-msg-prev="{msg:photos_prev}" data-msg-next="{msg:photos_next}" data-msg-delete="{msg:delete}">
 <header class="topbar">
   <a class="brand" href="/board"><span class="logo">🏆</span><span class="brand-name">{msg:app_name}</span></a>
   <div class="stats">

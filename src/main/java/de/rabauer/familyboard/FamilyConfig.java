@@ -28,6 +28,10 @@ public interface FamilyConfig {
     @WithDefault("false")
     boolean demoData();
 
+    /** Folder for task photos; next to the database, so it is part of the data volume. */
+    @WithDefault("data/uploads")
+    String uploadsDir();
+
     Backup backup();
 
     Push push();

@@ -30,6 +30,9 @@ public class TaskService {
     @Inject
     FamilyConfig config;
 
+    @Inject
+    AttachmentService attachments;
+
     /**
      * Creates a task, or a recurring template when the form asks for one (parents only).
      *
@@ -134,6 +137,7 @@ public class TaskService {
     public void delete(long id, AppUser me) {
         Task task = find(id);
         Permissions.require(Permissions.canEdit(me, task));
+        attachments.deleteAllOf(task);
         TaskComment.delete("task", task);
         de.rabauer.familyboard.model.PointEntry.update("task = null where task = ?1", task);
         task.delete();
@@ -192,21 +196,53 @@ public class TaskService {
         return task;
     }
 
-    /** Starts the countdown of a task in Doing from the full length again. */
+    /**
+     * Starts or continues the timer. It has nothing to do with the task's column; a timer that ran
+     * out starts again from the full length.
+     */
     @Transactional
-    public Task resetTimer(long id, AppUser me) {
-        Task task = find(id);
-        Permissions.require(Permissions.canMove(me, task));
-        if (task.status != TaskStatus.DOING || !task.hasDuration()) {
-            throw new BusinessException("error_invalid_status");
+    public Task startTimer(long id, AppUser me) {
+        Task task = timerTask(id, me);
+        if (!task.isTimerRunning()) {
+            if (task.remainingSeconds(time.instant()) == 0) {
+                task.timerElapsedSeconds = 0;
+            }
+            task.startedAt = time.instant();
+            task.timerNotified = false;
         }
-        startTimer(task);
         return task;
     }
 
-    private void startTimer(Task task) {
-        task.startedAt = time.instant();
+    /** Stops the timer and keeps the time already used. */
+    @Transactional
+    public Task pauseTimer(long id, AppUser me) {
+        Task task = timerTask(id, me);
+        if (task.isTimerRunning()) {
+            // At least one second, so a timer paused right after starting still counts as paused.
+            long used = task.durationSeconds() - task.remainingSeconds(time.instant());
+            task.timerElapsedSeconds = (int) Math.max(1, used);
+            task.startedAt = null;
+        }
+        return task;
+    }
+
+    /** Back to the full length, stopped. The page asks before. */
+    @Transactional
+    public Task resetTimer(long id, AppUser me) {
+        Task task = timerTask(id, me);
+        task.startedAt = null;
+        task.timerElapsedSeconds = 0;
         task.timerNotified = false;
+        return task;
+    }
+
+    private Task timerTask(long id, AppUser me) {
+        Task task = find(id);
+        Permissions.require(Permissions.canMove(me, task));
+        if (!task.hasDuration()) {
+            throw new BusinessException("error_invalid_status");
+        }
+        return task;
     }
 
     private void setStatus(Task task, TaskStatus status) {
@@ -214,11 +250,6 @@ public class TaskService {
             task.completedAt = time.instant();
         } else if (status != TaskStatus.DONE) {
             task.completedAt = null;
-        }
-        if (status == TaskStatus.DOING && task.status != TaskStatus.DOING) {
-            startTimer(task);
-        } else if (status == TaskStatus.TODO) {
-            task.startedAt = null;
         }
         task.status = status;
     }
@@ -240,7 +271,6 @@ public class TaskService {
         Permissions.require(Permissions.canApprove(parent, task));
         task.status = TaskStatus.DOING;
         task.completedAt = null;
-        startTimer(task);
         return task;
     }
 
@@ -303,6 +333,7 @@ public class TaskService {
         LocalDate today = time.today();
         template.endDate = today.minusDays(1);
         for (Task task : Task.<Task>list("template = ?1 and date >= ?2 and status = ?3", template, today, TaskStatus.TODO)) {
+            attachments.deleteAllOf(task);
             TaskComment.delete("task", task);
             task.delete();
         }

@@ -8,7 +8,8 @@ The full specification is in [SPEC.md](SPEC.md).
 
 - **Daily boards** per person with To do / Doing / Done, drag and drop (SortableJS) plus a ➜ button for phones, day navigation and a family view.
 - **Tasks** for anyone from anyone: one-off, dated, or backlog ("someday"); emoji, time, notes, comments.
-- **Task length and timer**: an optional length (10/15/30 minutes or any other). "Start now" on the task page starts a countdown that kids see on the task and on the card; "I'm done!" finishes it, both with animations.
+- **Task length and timer**: an optional length (10/15/30 minutes or any other). The timer is its own control on the task page: start, pause, and reset (asks first, then stays stopped). It is independent of the task's column: starting or finishing a task does not touch it, and running out does not finish the task. When time is up: a gentle 10-second chime (also in a background tab) and a push notification.
+- **Photos** on tasks: add them on the task page or in the "new task" form (phones shrink them before uploading), see them in a gallery with a full-screen viewer (swipe, arrow keys), as a cover on the board card and next to finished tasks on the approvals page. Stored in `data/uploads`, copied to `backups/uploads` nightly.
 - **Recurring tasks** (parents): daily, chosen weekdays, weekly, monthly, with an optional time. Instances are generated nightly, on startup and when a board is opened. Unfinished one-off tasks roll over to today and are marked overdue.
 - **Rewards**: points are credited only when a parent approves a finished task. Kids pick extra chores from a catalog and redeem points in the reward shop; a parent confirms each redemption. Every change is a ledger row, so balances are auditable. Parents can give bonuses and penalties.
 - **Streaks** (days in a row with everything done) and confetti.

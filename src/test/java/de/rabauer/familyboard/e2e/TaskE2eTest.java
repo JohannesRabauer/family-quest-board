@@ -63,13 +63,18 @@ class TaskE2eTest extends BrowserTest {
         assertThat(kid.locator(".description")).hasText("Mit Metronom");
         assertThat(kid.locator(".timer.idle [data-timer-text]")).hasText("15:00");
 
+        // Starting the task does not start the timer.
         kid.locator("[data-task-step] button", new Page.LocatorOptions().setHasText("Jetzt starten")).click(FORCE);
         assertThat(kid.locator(".rocket")).hasCount(1);
-        assertThat(kid.locator(".timer:not(.idle)")).isVisible();
         assertThat(kid.locator(".chip.status-DOING")).isVisible();
         assertEquals(TaskStatus.DOING, task(title).status);
+        assertThat(kid.locator(".timer.idle [data-timer-text]")).hasText("15:00");
+        assertNull(task(title).startedAt);
 
-        // The ring is drawn as a coloured stroke, not a filled disc, and counts down.
+        // The timer's own start button; the ring is a coloured stroke, not a filled disc, and counts down.
+        kid.locator(".timer-controls button", new Page.LocatorOptions().setHasText("Start")).click();
+        assertThat(kid.locator(".timer[data-running]")).isVisible();
+        assertThat(kid.locator(".timer-face small")).hasText("noch");
         assertEquals("none", kid.evaluate("getComputedStyle(document.querySelector('.timer .bar')).fill"));
         assertNotEquals("rgb(0, 0, 0)", kid.evaluate("getComputedStyle(document.querySelector('.timer .bar')).stroke"));
         String first = kid.locator("[data-timer-text]").textContent();
@@ -77,19 +82,35 @@ class TaskE2eTest extends BrowserTest {
         kid.waitForTimeout(1300);
         assertNotEquals(first, kid.locator("[data-timer-text]").textContent());
 
-        // Restarting asks first; saying no keeps the timer.
+        // Pause keeps the time; it does not run on while paused.
+        kid.locator(".timer-controls button", new Page.LocatorOptions().setHasText("Pause")).click();
+        assertThat(kid.locator(".timer.paused")).isVisible();
+        assertThat(kid.locator(".timer-face small")).containsText("Pausiert");
+        String pausedAt = kid.locator("[data-timer-text]").textContent();
+        kid.waitForTimeout(1300);
+        assertEquals(pausedAt, kid.locator("[data-timer-text]").textContent());
+        assertTrue(task(title).isTimerPaused());
+        kid.locator(".timer-controls button", new Page.LocatorOptions().setHasText("Weiter")).click();
+        assertThat(kid.locator(".timer[data-running]")).isVisible();
+
+        // Reset asks first; "Cancel" keeps the timer, "OK" stops it at the full time.
         var startedAt = task(title).startedAt;
         dismissNextDialog(kid);
         kid.locator("form[action$='/timer/reset'] button").click();
         kid.waitForTimeout(500);
         assertEquals(startedAt, task(title).startedAt);
+        kid.locator("form[action$='/timer/reset'] button").click();
+        assertThat(kid.locator(".timer.idle [data-timer-text]")).hasText("15:00");
+        assertThat(kid.locator(".timer[data-running]")).hasCount(0);
+        assertNull(task(title).startedAt);
+        assertEquals(0, task(title).timerElapsedSeconds);
 
+        // Finishing does not need the timer.
         kid.locator("[data-task-step] button", new Page.LocatorOptions().setHasText("Fertig")).click();
         assertThat(kid.locator(".confetti")).hasCount(1);
         assertThat(kid.locator(".float-text")).containsText("+7");
         assertThat(kid.locator(".chip.status-DONE")).isVisible(new com.microsoft.playwright.assertions.LocatorAssertions.IsVisibleOptions().setTimeout(8000));
         assertThat(kid.locator(".chip.wait")).isVisible();
-        assertThat(kid.locator(".timer")).hasCount(0);
         assertEquals(TaskStatus.DONE, task(title).status);
 
         // The parent approves it and the kid's balance grows.
@@ -105,13 +126,18 @@ class TaskE2eTest extends BrowserTest {
     }
 
     @Test
-    void parentSendsWorkBackAndTheTimerStartsAgain() {
+    void parentSendsWorkBackAndThePausedTimerStaysAsItWas() {
         String title = "Zimmer " + UUID.randomUUID();
         Page kid = open(KID);
         createFor(kid, title, null, "10 Min.");
         Task task = task(title);
         kid.navigate("/tasks/" + task.id);
-        kid.locator("[data-task-step] button").first().click(FORCE);
+        kid.locator(".timer-controls button", new Page.LocatorOptions().setHasText("Start")).click();
+        assertThat(kid.locator(".timer[data-running]")).isVisible();
+        kid.locator(".timer-controls button", new Page.LocatorOptions().setHasText("Pause")).click();
+        assertThat(kid.locator(".timer.paused")).isVisible();
+        String left = kid.locator("[data-timer-text]").textContent();
+        kid.locator("[data-task-step] button", new Page.LocatorOptions().setHasText("Jetzt starten")).click(FORCE);
         assertThat(kid.locator(".chip.status-DOING")).isVisible();
         kid.locator("[data-task-step] button", new Page.LocatorOptions().setHasText("Fertig")).click();
         assertThat(kid.locator(".chip.status-DONE")).isVisible(new com.microsoft.playwright.assertions.LocatorAssertions.IsVisibleOptions().setTimeout(8000));
@@ -122,8 +148,7 @@ class TaskE2eTest extends BrowserTest {
         assertEquals(TaskStatus.DOING, task(title).status);
 
         kid.reload();
-        assertThat(kid.locator(".timer:not(.idle)")).isVisible();
-        assertTrue(kid.locator("[data-timer-text]").textContent().matches("(10:00|9:\\d\\d)"));
+        assertThat(kid.locator(".timer.paused [data-timer-text]")).hasText(left);
     }
 
     @Test

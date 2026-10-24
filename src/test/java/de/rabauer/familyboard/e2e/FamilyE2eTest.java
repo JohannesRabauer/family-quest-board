@@ -191,6 +191,7 @@ class FamilyE2eTest extends BrowserTest {
         Locator item = parent.locator(".approval-list li", new Page.LocatorOptions().setHasText(title));
         assertThat(item.locator(".approval-meta")).containsText("15 Min.");
         // The title gets the full width and the buttons share a row below it, each on one line.
+        item.evaluate("el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished))");
         assertTrue(item.locator(".approval-title").boundingBox().width > 220, "title is squeezed");
         for (Locator button : item.locator(".approval-actions .btn").all()) {
             assertTrue(button.boundingBox().height < 50, "button text wraps: " + button.textContent());

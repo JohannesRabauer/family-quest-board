@@ -9,6 +9,8 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.UUID;
 
@@ -90,32 +92,43 @@ class TaskFlowTest {
         as(KID).get("/tasks/" + task.id).then().statusCode(200)
                 .body(containsString("data-task-step")).body(containsString("15:00"));
 
-        // "Start now" starts the timer; a second tap does not skip to Done.
+        // "Start now" moves the task to Doing but leaves the timer alone; a second tap does not skip to Done.
         as(KID).header("Accept", "application/json").formParam("to", "DOING").post("/tasks/" + task.id + "/step").then()
-                .statusCode(200).body("status", equalTo("DOING")).body("remainingSeconds", org.hamcrest.Matchers.greaterThan(890));
+                .statusCode(200).body("status", equalTo("DOING")).body("remainingSeconds", equalTo(900)).body("timerRunning", equalTo(false));
         as(KID).header("Accept", "application/json").formParam("to", "DOING").post("/tasks/" + task.id + "/step").then()
                 .statusCode(200).body("status", equalTo("DOING"));
+        assertNull(findTask(title).startedAt);
+
+        // The timer has its own start, pause and reset.
+        as(KID).header("Accept", "application/json").post("/tasks/" + task.id + "/timer/start").then()
+                .statusCode(200).body("timerRunning", equalTo(true));
         assertNotNull(findTask(title).startedAt);
-        as(KID).get("/tasks/" + task.id).then().statusCode(200).body(containsString("data-remaining="));
+        as(KID).get("/tasks/" + task.id).then().statusCode(200).body(containsString("data-running"))
+                .body(containsString("timer/pause"));
+        QuarkusTransaction.requiringNew().run(() -> Task.<Task>findById(task.id).startedAt = Task.<Task>findById(task.id).startedAt.minusSeconds(120));
+        as(KID).header("Accept", "application/json").post("/tasks/" + task.id + "/timer/pause").then()
+                .statusCode(200).body("timerRunning", equalTo(false)).body("remainingSeconds", org.hamcrest.Matchers.lessThanOrEqualTo(780));
+        Task paused = findTask(title);
+        assertNull(paused.startedAt);
+        assertTrue(paused.timerElapsedSeconds >= 120);
+        as(KID).get("/tasks/" + task.id).then().statusCode(200).body(containsString("Weiter")).body(containsString("Pausiert"));
+        as(KID2).header("Accept", "application/json").post("/tasks/" + task.id + "/timer/start").then().statusCode(422);
 
-        // The timer can be set back to the full length, but only while the task is in Doing.
-        QuarkusTransaction.requiringNew().run(() -> {
-            Task t = Task.findById(task.id);
-            t.startedAt = t.startedAt.minusSeconds(3600);
-            t.timerNotified = true;
-        });
+        // Reset: full time again and stopped, not running.
         as(KID).header("Accept", "application/json").post("/tasks/" + task.id + "/timer/reset").then()
-                .statusCode(200).body("remainingSeconds", org.hamcrest.Matchers.greaterThan(890));
-        assertEquals(false, findTask(title).timerNotified);
-        as(KID2).header("Accept", "application/json").post("/tasks/" + task.id + "/timer/reset").then().statusCode(422);
+                .statusCode(200).body("remainingSeconds", equalTo(900)).body("timerRunning", equalTo(false));
+        assertNull(findTask(title).startedAt);
+        assertEquals(0, findTask(title).timerElapsedSeconds);
 
-        // Without JavaScript the form post redirects back to the task.
+        // Finishing the task does not depend on the timer. Without JavaScript the form post redirects back.
+        as(KID).header("Accept", "application/json").post("/tasks/" + task.id + "/timer/start").then().statusCode(200);
         as(KID).formParam("to", "DONE").post("/tasks/" + task.id + "/step").then()
                 .statusCode(303);
         assertEquals(TaskStatus.DONE, findTask(title).status);
+        assertNotNull(findTask(title).startedAt, "the timer keeps running");
         as(KID).header("Accept", "application/json").formParam("to", "DOING").post("/tasks/" + task.id + "/step").then()
                 .statusCode(422);
-        as(KID).header("Accept", "application/json").post("/tasks/" + task.id + "/timer/reset").then().statusCode(422);
+        as(KID).header("Accept", "application/json").post("/tasks/" + task.id + "/timer/nonsense").then().statusCode(422);
     }
 
     @Test

@@ -863,13 +863,135 @@ a.approval-title:hover { text-decoration: underline; }
 @keyframes bob { 50% { transform: translateY(-8px) rotate(-4deg); } }
 @keyframes ring { 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
 
+/* ---------- Photos ---------- */
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(30%, 140px), 1fr)); gap: 10px; }
+.photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface-2);
+  box-shadow: var(--shadow);
+  animation: pop-in .45s cubic-bezier(.34, 1.56, .64, 1) both;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s ease; }
+.photo:hover img, .photo:focus-visible img { transform: scale(1.06); }
+.photo.uploading img { filter: blur(1px) brightness(.7); }
+.photo.uploading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 34px;
+  height: 34px;
+  border: 4px solid rgba(255, 255, 255, .35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.photo-add label {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  aspect-ratio: 1;
+  height: 100%;
+  border: 3px dashed var(--line);
+  border-radius: 14px;
+  color: var(--muted);
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .2s ease, color .2s ease, transform .1s ease;
+}
+.photo-add label:hover, .photo-add.dragover label { border-color: var(--primary); color: var(--primary); }
+.photo-add label:active { transform: scale(.97); }
+.photo-add input, .photo-pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.photo-add-icon { font-size: 2rem; }
+.photos-empty { margin: 10px 0 0; }
+
+.photo-field { display: grid; gap: 6px; }
+.photo-pick { position: relative; justify-self: start; }
+.photo-pick .btn { cursor: pointer; }
+.photo-pick input:focus-visible + .btn { outline: 3px solid var(--pink); }
+.photo-previews { display: flex; flex-wrap: wrap; gap: 8px; }
+.photo-previews img { width: 76px; height: 76px; object-fit: cover; border-radius: 12px; box-shadow: var(--shadow); animation: pop-in .4s cubic-bezier(.34, 1.56, .64, 1) both; }
+
+.card-cover {
+  display: block;
+  width: calc(100% + 18px);
+  height: 120px;
+  margin: -12px -12px 10px -6px;
+  object-fit: cover;
+  border-radius: 10px 16px 0 0;
+  pointer-events: none;
+}
+
+.approval-photos { grid-column: 1 / -1; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.approval-photos .photo { flex: none; width: 92px; }
+
+/* Full-screen photo viewer */
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: rgba(12, 8, 24, .94);
+  color: #fff;
+  animation: fade-in .2s ease;
+  touch-action: pan-y;
+}
+.viewer-top { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; font-weight: 800; }
+.viewer-stage { position: relative; display: grid; place-items: center; min-height: 0; padding: 0 12px; }
+.viewer-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+  animation: pop .25s ease;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.viewer-caption { padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); text-align: center; color: rgba(255, 255, 255, .8); font-size: .9rem; }
+.viewer button {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.viewer button:hover { background: rgba(255, 255, 255, .26); }
+.viewer .viewer-nav { position: absolute; top: 50%; transform: translateY(-50%); font-size: 1.8rem; }
+.viewer .viewer-prev { left: 12px; }
+.viewer .viewer-next { right: 12px; }
+.viewer .viewer-delete { background: rgba(224, 49, 49, .85); font-size: 1rem; }
+.viewer-actions { display: flex; gap: 8px; }
+
 /* ---------- Task length and timer ---------- */
 .duration-pick { align-items: center; }
 .emoji-opt.wide span { width: auto; min-width: 46px; padding: 0 12px; font-size: .95rem; font-weight: 800; }
 .duration-input { max-width: 90px; }
 .duration-pick small { flex-basis: 100%; }
 
-.quest-step { display: grid; justify-items: center; gap: 16px; margin: 20px 0 8px; }
+.quest-step { display: grid; justify-items: center; margin: 18px 0 8px; }
+.timer-box { display: grid; justify-items: center; gap: 12px; margin: 20px 0 8px; }
+.timer-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.timer-controls .btn { min-width: 130px; }
 .btn.big { width: 100%; max-width: 360px; min-height: 64px; padding: 12px 28px; border-radius: 20px; font-size: 1.3rem; }
 .btn.big.primary { animation: breathe 3s ease-in-out infinite; }
 
@@ -879,6 +1001,8 @@ a.approval-title:hover { text-decoration: underline; }
 .timer .track { stroke: var(--surface-2); }
 .timer .bar { stroke: var(--accent, var(--primary)); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 0; transition: stroke-dashoffset .25s linear, stroke .3s ease; }
 .timer.idle .bar { opacity: .35; }
+.timer.paused .bar { stroke: var(--muted); }
+.timer.paused b { color: var(--muted); }
 .timer-face { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
 .timer-face b { font-size: 2.8rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .timer-face small { color: var(--muted); font-weight: 700; }
@@ -889,6 +1013,7 @@ a.approval-title:hover { text-decoration: underline; }
 .timer.up { animation: ring .35s ease 8; }
 
 .timer-chip b { font-variant-numeric: tabular-nums; }
+.timer-chip.paused { opacity: .75; }
 .timer-chip.hurry { background: var(--warn-bg); color: var(--warn); }
 .timer-chip.up { background: var(--warn-bg); color: var(--danger); animation: ring .35s ease 8; }
 

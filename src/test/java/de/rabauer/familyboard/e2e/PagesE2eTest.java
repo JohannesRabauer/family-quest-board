@@ -120,7 +120,7 @@ class PagesE2eTest extends BrowserTest {
     private static void assertCssAndScriptsLoaded(Page page, String path) {
         Object styled = page.evaluate("getComputedStyle(document.querySelector('.topbar')).display");
         assertTrue(!"inline".equals(styled), path + ": stylesheet not applied");
-        assertEquals(Boolean.TRUE, page.evaluate("typeof window.fqb === 'object' && typeof window.fqb.startTimer === 'function'"),
+        assertEquals(Boolean.TRUE, page.evaluate("typeof window.fqb === 'object' && typeof window.fqb.toast === 'function'"),
                 path + ": scripts not loaded");
     }
 

@@ -18,31 +18,37 @@
 
   {#if t.description}<p class="description">{t.description}</p>{/if}
 
-  {#if t.status.isOpen && (t.hasDuration || card.canMove)}
-  <div class="quest-step">
-    {#if t.hasDuration && t.status.isOpen}
-    <div class="timer{#if card.remainingSeconds == null} idle{/if}" data-timer data-total="{t.durationSeconds}"{#if card.remainingSeconds != null} data-remaining="{card.remainingSeconds}"{/if}>
+  {#if t.hasDuration && t.status.name != 'APPROVED'}
+  <div class="timer-box">
+    <div class="timer{#if t.isTimerPaused} paused{/if}{#if !t.isTimerRunning && !t.isTimerPaused} idle{/if}" data-timer data-total="{t.durationSeconds}" data-remaining="{card.remainingSeconds}"{#if t.isTimerRunning} data-running{/if}>
       <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52" fill="none"/><circle class="bar" cx="60" cy="60" r="52" fill="none" pathLength="100"/></svg>
-      <div class="timer-face"><b data-timer-text>{t.durationMinutes}:00</b><small>{#if card.remainingSeconds == null}{msg:field_duration}{#else}{msg:timer_left}{/if}</small></div>
+      <div class="timer-face"><b data-timer-text>{t.durationMinutes}:00</b><small>{#if t.isTimerRunning}{msg:timer_left}{#else if t.isTimerPaused}⏸ {msg:timer_paused}{#else}{msg:field_duration}{/if}</small></div>
+    </div>
+    {#if card.canMove}
+    <div class="timer-controls">
+      {#if t.isTimerRunning}
+      <form method="post" action="/tasks/{t.id}/timer/pause" data-task-step><button class="btn">⏸ {msg:timer_pause}</button></form>
+      {#else}
+      <form method="post" action="/tasks/{t.id}/timer/start" data-task-step><button class="btn primary">▶ {#if t.isTimerPaused && card.remainingSeconds > 0}{msg:timer_continue}{#else}{msg:timer_start}{/if}</button></form>
+      {/if}
+      {#if t.isTimerRunning || t.isTimerPaused}
+      <form method="post" action="/tasks/{t.id}/timer/reset" data-task-step data-ask="{msg:timer_reset_confirm}"><button class="btn ghost">🔄 {msg:timer_reset}</button></form>
+      {/if}
     </div>
     {/if}
-    {#if card.canMove && t.status.name == 'TODO'}
-    <form method="post" action="/tasks/{t.id}/step" data-task-step data-msg="🚀 {msg:task_started_toast}">
-      <input type="hidden" name="to" value="DOING">
-      <button class="btn primary big">🚀 {msg:task_start}</button>
-    </form>
-    {#else if card.canMove && t.status.name == 'DOING'}
-    <form method="post" action="/tasks/{t.id}/step" data-task-step>
-      <input type="hidden" name="to" value="DONE">
-      <button class="btn ok big">🎉 {msg:task_finish}</button>
-    </form>
-    {#if t.hasDuration}
-    <form method="post" action="/tasks/{t.id}/timer/reset" data-task-step data-ask="{msg:timer_reset_confirm}">
-      <button class="btn ghost small">🔄 {msg:timer_reset}</button>
-    </form>
-    {/if}
-    {/if}
   </div>
+  {/if}
+
+  {#if card.canMove && t.status.name == 'TODO'}
+  <form class="quest-step" method="post" action="/tasks/{t.id}/step" data-task-step data-msg="🚀 {msg:task_started_toast}">
+    <input type="hidden" name="to" value="DOING">
+    <button class="btn primary big">🚀 {msg:task_start}</button>
+  </form>
+  {#else if card.canMove && t.status.name == 'DOING'}
+  <form class="quest-step" method="post" action="/tasks/{t.id}/step" data-task-step>
+    <input type="hidden" name="to" value="DONE">
+    <button class="btn ok big">🎉 {msg:task_finish}</button>
+  </form>
   {/if}
 
   <div class="actions wrap">
@@ -61,6 +67,28 @@
     <form method="post" action="/tasks/{t.id}/delete" data-confirm="{msg:task_delete_confirm}"><button class="btn danger">🗑️ {msg:delete}</button></form>
     {/if}
   </div>
+</section>
+
+<section class="panel photos" id="photos" data-gallery data-msg-delete="{msg:photos_delete_confirm}" data-msg-uploaded="{msg:photos_uploaded}">
+  <h2>📷 {msg:photos_title} <span class="count">{photos.size}</span></h2>
+  <div class="photo-grid">
+    {#for p in photos}
+    <a class="photo" href="/photos/{p.id}" data-photo="/photos/{p.id}" data-caption="{msg:photos_by} {p.uploader.displayName} · {p.createdAt.dateTime(loc)}"{#if me.isParent || p.uploader.id == me.id} data-delete="/photos/{p.id}/delete"{/if} style="--i:{p_index}">
+      <img src="/photos/{p.id}/thumb" alt="{p.fileName}" loading="lazy" decoding="async">
+    </a>
+    {/for}
+    {#if canAddPhotos}
+    <form class="photo-add" method="post" action="/tasks/{t.id}/photos" enctype="multipart/form-data" data-photo-upload>
+      <label>
+        <input type="file" name="photos" accept="image/*" multiple data-photo-input>
+        <span class="photo-add-icon" aria-hidden="true">📷</span>
+        <span>{msg:photos_add}</span>
+      </label>
+      <noscript><button class="btn small">⬆️ {msg:save}</button></noscript>
+    </form>
+    {/if}
+  </div>
+  {#if photos.isEmpty}<p class="muted photos-empty">{msg:photos_empty}</p>{/if}
 </section>
 
 <section class="panel" id="comments">

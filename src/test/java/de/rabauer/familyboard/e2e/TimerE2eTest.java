@@ -36,8 +36,8 @@ class TimerE2eTest extends BrowserTest {
         kid.clock().install();
         kid.navigate("/tasks/" + task(title).id);
 
-        kid.locator("[data-task-step] button").first().click(FORCE);
-        assertThat(kid.locator(".timer:not(.idle)")).isVisible();
+        kid.locator(".timer-controls button", new Page.LocatorOptions().setHasText("Start")).click();
+        assertThat(kid.locator(".timer[data-running]")).isVisible();
         // A gentle 10-second chime is already queued on the audio clock, so it rings in a background tab too.
         int tones = ((Number) kid.evaluate("window.__tones")).intValue();
         assertTrue(tones >= 60, "alarm tones scheduled: " + tones);
@@ -53,10 +53,15 @@ class TimerE2eTest extends BrowserTest {
         kid.locator("[data-alarm-stop]").click(FORCE);
         assertThat(kid.locator("[data-alarm-stop]")).isHidden();
 
-        // Restarting the timer (after confirming) gives the full time back.
+        // Time running out does not finish the task.
+        assertEquals(TaskStatus.TODO, task(title).status);
+
+        // Reset (after confirming): the full time again, and stopped.
         kid.locator("form[action$='/timer/reset'] button").click();
-        assertThat(kid.locator("[data-timer-text]")).hasText(java.util.regex.Pattern.compile("^(10:00|9:5\\d)$"));
+        assertThat(kid.locator(".timer.idle [data-timer-text]")).hasText("10:00");
         assertThat(kid.locator(".timer")).not().hasClass(java.util.regex.Pattern.compile("\\bup\\b"));
+        kid.clock().fastForward("00:05");
+        assertThat(kid.locator("[data-timer-text]")).hasText("10:00");
     }
 
     @Test
@@ -65,8 +70,8 @@ class TimerE2eTest extends BrowserTest {
         createForKid(title, 30);
         Page kid = open(KID);
         kid.navigate("/tasks/" + task(title).id);
-        kid.locator("[data-task-step] button").first().click(FORCE);
-        assertThat(kid.locator(".timer:not(.idle)")).isVisible();
+        kid.locator(".timer-controls button", new Page.LocatorOptions().setHasText("Start")).click();
+        assertThat(kid.locator(".timer[data-running]")).isVisible();
         kid.waitForTimeout(1200);
         kid.reload();
         String text = kid.locator("[data-timer-text]").textContent();
@@ -75,7 +80,7 @@ class TimerE2eTest extends BrowserTest {
     }
 
     @Test
-    void arrowButtonMovesACardThroughTheBoardWithTimerAndCelebration() {
+    void arrowButtonMovesACardThroughTheBoardWithoutTouchingTheTimer() {
         String title = "Pfeil " + UUID.randomUUID();
         createForKid(title, 15);
         Page kid = open(KID);
@@ -84,10 +89,11 @@ class TimerE2eTest extends BrowserTest {
 
         card(kid, title).locator(".advance").click(FORCE);
         assertThat(column(kid, "DOING").locator(".card[data-title=\"" + title + "\"]")).hasCount(1);
-        assertThat(card(kid, title).locator(".timer-chip")).containsText(java.util.regex.Pattern.compile("15:00|14:5\\d"));
-        assertThat(card(kid, title).locator(".duration-chip")).hasCount(0);
+        assertThat(card(kid, title).locator(".timer-chip")).hasCount(0);
+        assertThat(card(kid, title).locator(".duration-chip")).containsText("15");
         assertThat(card(kid, title)).hasClass(java.util.regex.Pattern.compile("wiggle"));
         assertEquals(TaskStatus.DOING, task(title).status);
+        assertEquals(null, task(title).startedAt);
 
         card(kid, title).locator(".advance").click(FORCE);
         assertThat(column(kid, "DONE").locator(".card[data-title=\"" + title + "\"]")).hasCount(1);
@@ -107,9 +113,10 @@ class TimerE2eTest extends BrowserTest {
         createForKid(title, 10);
         Page kid = open(KID);
         kid.clock().install();
+        as(KID).header("Accept", "application/json").post("/tasks/" + task(title).id + "/timer/start").then().statusCode(200);
         kid.navigate("/board");
-        card(kid, title).locator(".advance").click(FORCE);
-        assertThat(card(kid, title).locator(".timer-chip")).isVisible();
+        assertThat(card(kid, title).locator(".timer-chip[data-running]")).isVisible();
+        assertThat(column(kid, "TODO").locator(".card[data-title=\"" + title + "\"]")).hasCount(1);
         kid.clock().fastForward("10:05");
         assertThat(card(kid, title).locator(".timer-chip")).containsText("Zeit um!");
         assertThat(card(kid, title).locator(".timer-chip")).hasClass(java.util.regex.Pattern.compile("\\bup\\b"));
@@ -130,13 +137,28 @@ class TimerE2eTest extends BrowserTest {
         kid.navigate("/board");
         drag(kid, card(kid, title), column(kid, "DOING"));
         assertThat(column(kid, "DOING").locator(".card[data-title=\"" + title + "\"]")).hasCount(1);
-        assertThat(card(kid, title).locator(".timer-chip")).isVisible();
         kid.waitForCondition(() -> task(title).status == TaskStatus.DOING);
+        assertThat(card(kid, title).locator(".timer-chip")).hasCount(0);
 
         drag(kid, card(kid, title), column(kid, "TODO"));
         kid.waitForCondition(() -> task(title).status == TaskStatus.TODO);
         assertThat(card(kid, title).locator(".timer-chip")).hasCount(0);
         assertEquals(null, task(title).startedAt);
+    }
+
+    @Test
+    void pausedTimerShowsOnTheCard() {
+        String title = "Pausiert " + UUID.randomUUID();
+        createForKid(title, 20);
+        long id = task(title).id;
+        as(KID).header("Accept", "application/json").post("/tasks/" + id + "/timer/start").then().statusCode(200);
+        as(KID).header("Accept", "application/json").post("/tasks/" + id + "/timer/pause").then().statusCode(200);
+        Page kid = open(KID);
+        kid.navigate("/board");
+        assertThat(card(kid, title).locator(".timer-chip.paused")).containsText(java.util.regex.Pattern.compile("⏸ (20:00|19:5\\d)"));
+        String shown = card(kid, title).locator(".timer-chip").textContent();
+        kid.waitForTimeout(1300);
+        assertEquals(shown, card(kid, title).locator(".timer-chip").textContent());
     }
 
     @Test

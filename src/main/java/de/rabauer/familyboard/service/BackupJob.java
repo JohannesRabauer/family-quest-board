@@ -51,8 +51,29 @@ public class BackupJob {
             statement.execute("BACKUP TO '" + target.toString().replace("'", "''") + "'");
         }
         prune(dir);
-        LOG.infof("Database backed up to %s", target);
+        int photos = copyPhotos(dir.resolve("uploads"));
+        LOG.infof("Database backed up to %s, %d new photo file(s) copied", target, photos);
         return target;
+    }
+
+    /** Photos never change, so only files missing in the backup are copied (and none are removed). */
+    int copyPhotos(Path target) throws IOException {
+        Path source = Path.of(config.uploadsDir()).toAbsolutePath();
+        if (!Files.isDirectory(source)) {
+            return 0;
+        }
+        Files.createDirectories(target);
+        int copied = 0;
+        try (Stream<Path> files = Files.list(source)) {
+            for (Path file : files.filter(Files::isRegularFile).toList()) {
+                Path copy = target.resolve(file.getFileName());
+                if (!Files.exists(copy)) {
+                    Files.copy(file, copy);
+                    copied++;
+                }
+            }
+        }
+        return copied;
     }
 
     private void prune(Path dir) throws IOException {

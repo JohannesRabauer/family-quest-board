@@ -1,5 +1,5 @@
-// Task timers: countdowns on cards and the task page, the alarm when time is up, and the
-// "start now" / "finished" / "restart timer" buttons on the task page.
+// Task timers: countdowns on cards and the task page and the alarm when time is up. The timer has
+// its own start/pause/reset buttons and is independent of the task's "start now" / "finished".
 (function () {
   'use strict';
 
@@ -22,8 +22,10 @@
     if (text) { text.textContent = left <= 0 ? (body.dataset.msgTimerUp || '0:00') : format(left); }
     const bar = el.querySelector('.bar');
     if (bar) { bar.style.strokeDashoffset = String(Math.min(100, Math.max(0, 100 - left * 100 / total))); }
-    el.classList.toggle('hurry', left > 0 && left <= 60);
-    el.classList.toggle('up', left <= 0);
+    // A stopped timer at its full length is neither hurrying nor up.
+    const used = !el.classList.contains('idle');
+    el.classList.toggle('hurry', used && left > 0 && left <= 60);
+    el.classList.toggle('up', used && left <= 0);
   }
 
   // ---------- Sound ----------
@@ -135,26 +137,6 @@
   setInterval(tick, 250);
   document.addEventListener('visibilitychange', tick);
 
-  // Used by the board when a card moves between columns.
-  function startOnCard(card, remaining) {
-    stopOnCard(card);
-    card.querySelector('.duration-chip')?.remove();
-    const chip = document.createElement('span');
-    chip.className = 'chip timer-chip';
-    chip.dataset.timer = '';
-    chip.dataset.total = String((parseInt(card.dataset.duration, 10) || 0) * 60);
-    chip.innerHTML = '⏳ <b data-timer-text></b>';
-    card.querySelector('.card-meta')?.prepend(chip);
-    run(chip, remaining);
-  }
-
-  function stopOnCard(card) {
-    card.querySelectorAll('[data-timer]').forEach((el) => { stop(el); el.remove(); });
-  }
-
-  window.fqb.startTimer = startOnCard;
-  window.fqb.stopTimer = stopOnCard;
-
   // ---------- Task page ----------
   function post(form) {
     return fetch(form.action, {
@@ -192,14 +174,15 @@
       if (form.dataset.ask && !window.confirm(form.dataset.ask)) { return; }
       const button = form.querySelector('button');
       button.disabled = true;
+      const to = form.querySelector('[name="to"]')?.value;
       post(form).then((result) => {
         const calm = window.fqb.calm();
-        if (result.status === 'DOING' && form.querySelector('[name="to"]')) {
+        if (!to) {
+          refreshPanel(); // the timer's own buttons
+        } else if (to === 'DOING') {
           launch(button);
           window.fqb.toast(form.dataset.msg || '🚀', 'gold');
           setTimeout(() => refreshPanel('wiggle'), calm ? 0 : 900);
-        } else if (result.status === 'DOING') {
-          refreshPanel('wiggle');
         } else {
           document.querySelector('.task-detail')?.classList.add('celebrate');
           document.querySelectorAll('.task-detail [data-timer]').forEach(stop);
@@ -229,8 +212,12 @@
     setTimeout(() => rocket.remove(), 1400);
   }
 
+  // Running timers count down; paused ones just show the time left.
   function init(root) {
-    root.querySelectorAll('[data-timer][data-remaining]').forEach((el) => run(el, parseFloat(el.dataset.remaining)));
+    root.querySelectorAll('[data-timer][data-remaining]').forEach((el) => {
+      const remaining = parseFloat(el.dataset.remaining);
+      if (el.hasAttribute('data-running')) { run(el, remaining); } else { render(el, remaining); }
+    });
     root.querySelectorAll('[data-task-step]').forEach(bindStep);
   }
 

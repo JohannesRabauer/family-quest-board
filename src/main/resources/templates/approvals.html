@@ -21,6 +21,15 @@
           {#if t.date}<span>{t.date.shortDate(loc)}</span>{/if}
         </div>
       </div>
+      {#let ps=photos.get(t.id)}
+      {#if ps}
+      <div class="approval-photos" data-gallery>
+        {#for p in ps}
+        <a class="photo" href="/photos/{p.id}" data-photo="/photos/{p.id}" data-caption="{msg:photos_by} {p.uploader.displayName} · {p.createdAt.dateTime(loc)}"><img src="/photos/{p.id}/thumb" alt="{p.fileName}" loading="lazy" decoding="async"></a>
+        {/for}
+      </div>
+      {/if}
+      {/let}
       <div class="approval-actions">
         <form method="post" action="/tasks/{t.id}/approve"><button class="btn ok">👍 {msg:approve}</button></form>
         <form method="post" action="/tasks/{t.id}/reject"><button class="btn ghost">↩ {msg:reject}</button></form>
