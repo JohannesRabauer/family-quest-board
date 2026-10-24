@@ -3,6 +3,7 @@
 <section class="board-head">
   <h1>⭐ {msg:points_of(owner.displayName)}</h1>
   <p class="big-number">{ownerBalance}</p>
+  <p class="muted">📅 {msg:points_today_note}</p>
   {#if me.isParent}
   <nav class="chips-nav">
     {#for u in users}{#if u.isChild}<a class="chip{#if u.id == owner.id} active{/if}" href="/points?user={u.id}">{u.displayName}</a>{/if}{/for}

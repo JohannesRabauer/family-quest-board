@@ -81,7 +81,8 @@ class TimerAlarmTest {
         form.title = task(id).title;
         form.date = time.today().toString();
         form.duration = 20;
-        tasks.update(id, form, kid());
+        form.assigneeId = kid().id;
+        tasks.update(id, form, parent());
         assertFalse(task(id).timerNotified);
         assertEquals(9 * 60, task(id).remainingSeconds(time.instant()), 2);
     }

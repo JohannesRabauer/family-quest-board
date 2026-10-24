@@ -8,6 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.jboss.logging.Logger;
 
 import de.rabauer.familyboard.model.Task;
+import de.rabauer.familyboard.model.TaskEvent;
 import de.rabauer.familyboard.model.TaskStatus;
 import de.rabauer.familyboard.model.TaskTemplate;
 import io.quarkus.narayana.jta.QuarkusTransaction;
@@ -25,6 +26,9 @@ import jakarta.inject.Inject;
  */
 @ApplicationScoped
 public class DayService {
+
+    @Inject
+    HistoryService history;
 
     private static final Logger LOG = Logger.getLogger(DayService.class);
 
@@ -93,6 +97,7 @@ public class DayService {
             task.notified = date.equals(time.today()) && template.timeOfDay != null
                     && !template.timeOfDay.isAfter(time.now());
             task.persist();
+            history.record(task, null, TaskEvent.Type.CREATED, "recurring");
             created++;
         }
         return created;

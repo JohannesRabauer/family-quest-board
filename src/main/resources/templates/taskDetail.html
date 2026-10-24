@@ -68,6 +68,8 @@
     {#if card.canMove && t.date}
     <form method="post" action="/tasks/{t.id}/plan"><input type="hidden" name="date" value=""><button class="btn ghost">📦 {msg:plan_backlog}</button></form>
     {/if}
+    <a class="btn ghost" href="/tasks/{t.id}/history" data-history>🕘 {msg:history_open}</a>
+    {#if card.canEdit && t.isRecurring}<a class="btn" href="/tasks/series/{t.template.id}/edit?from={t.id}">🔁 {msg:series_edit_link}</a>{/if}
     {#if card.canEdit}
     <a class="btn" href="/tasks/{t.id}/edit">✏️ {msg:edit}</a>
     <form method="post" action="/tasks/{t.id}/delete" data-confirm="{msg:task_delete_confirm}"><button class="btn danger">🗑️ {msg:delete}</button></form>
@@ -103,11 +105,13 @@
     {#for c in comments}{#commentItem c=c loc=loc /}{/for}
   </ul>
   {#if comments.isEmpty}<p class="muted" id="no-comments">{msg:comments_empty}</p>{/if}
+{#if canComment}
   <form method="post" action="/tasks/{t.id}/comments" class="comment-form"
         hx-post="/tasks/{t.id}/comments" hx-target="#comment-list" hx-swap="beforeend" data-reset-after>
     <textarea name="text" rows="2" required maxlength="2000" placeholder="{msg:comment_hint}"></textarea>
     <button class="btn primary">{msg:comment_send}</button>
   </form>
+  {/if}
 </section>
 {/let}
 {/include}

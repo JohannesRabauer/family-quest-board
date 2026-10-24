@@ -181,7 +181,8 @@ class TimerE2eTest extends BrowserTest {
     }
 
     static void createForKid(String title, int minutes) {
-        as(KID).formParam("title", title).formParam("assigneeId", userId(KID)).formParam("duration", minutes)
-                .formParam("date", today().toString()).post("/tasks").then().statusCode(303);
+        as(de.rabauer.familyboard.TestSupport.PARENT).formParam("title", title).formParam("assigneeId", userId(KID))
+                .formParam("duration", minutes).formParam("points", 5).formParam("date", today().toString())
+                .post("/tasks").then().statusCode(303);
     }
 }

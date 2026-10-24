@@ -37,11 +37,17 @@ class TaskFlowTest {
         int before = balance(KID);
         String title = "Homework " + UUID.randomUUID();
 
-        // Kids cannot choose points: their tasks get the default of 5.
-        as(KID).formParam("title", title).formParam("assigneeId", kid).formParam("date", "")
+        // Kids cannot give themselves points (or tasks to others): their own tasks start at 0 ...
+        as(KID).formParam("title", title).formParam("assigneeId", userId(KID2)).formParam("date", "")
                 .formParam("points", 999).post("/tasks").then().statusCode(303);
         Task task = findTask(title);
-        assertEquals(5, task.points);
+        assertEquals(0, task.points);
+        assertEquals(kid, task.assignee.id, "kids only create tasks for themselves");
+        // ... and cannot change them afterwards; a parent adds the points.
+        as(KID).formParam("title", title).formParam("points", 50).post("/tasks/" + task.id).then().statusCode(422);
+        as(PARENT).formParam("title", title).formParam("points", 5).formParam("assigneeId", kid).formParam("date", "")
+                .post("/tasks/" + task.id).then().statusCode(303);
+        assertEquals(5, findTask(title).points);
         assertEquals(null, task.date, "empty date means backlog");
 
         as(KID).formParam("date", java.time.LocalDate.now(java.time.ZoneId.of("Europe/Berlin")).toString())

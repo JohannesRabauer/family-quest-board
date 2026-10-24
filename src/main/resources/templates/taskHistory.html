@@ -1,0 +1,37 @@
+{#include layout}
+{#title}{msg:history_title} · {t.title}{/title}
+<section class="panel history" id="history">
+  <a class="link" href="/tasks/{t.id}">‹ {t.emoji ?: '📌'} {t.title}</a>
+  <h1>🕘 {msg:history_title}</h1>
+  {#if events.isEmpty}<p class="muted">{msg:history_empty}</p>{/if}
+  <ol class="timeline">
+    {#for e in events}
+    <li class="ev-{e.type.name}">
+      <span class="ev-icon" aria-hidden="true">{#when e.type.name}{#is 'CREATED'}✨{#is 'EDITED'}✏️{#is 'SERIES_EDITED'}🔁{#is 'MOVED'}➡️{#is 'PLANNED'}📅{#is 'TIMER_STARTED'}▶️{#is 'TIMER_PAUSED'}⏸️{#is 'TIMER_RESET'}🔄{#is 'COMMENTED'}💬{#is 'PHOTO_ADDED'}📷{#is 'PHOTO_DELETED'}🗑️{#is 'APPROVED'}👍{#else}↩️{/when}</span>
+      <div class="ev-body">
+        <p>
+          <b>{#if e.actor}{e.actor.displayName}{#else}{msg:history_system}{/if}</b>
+          {#when e.type.name}
+          {#is 'CREATED'}{#if e.detail == 'chore'}{msg:history_created_chore}{#else if e.detail == 'recurring'}{msg:history_created_recurring}{#else}{msg:history_created}{/if}
+          {#is 'EDITED'}{msg:history_edited} <span class="ev-fields">{#each e.fields}{#when it}{#is 'title'}{msg:history_field_title}{#is 'description'}{msg:history_field_description}{#is 'assignee'}{msg:history_field_assignee}{#is 'date'}{msg:history_field_date}{#is 'time'}{msg:history_field_time}{#is 'duration'}{msg:history_field_duration}{#is 'points'}{msg:history_field_points}{#else}{msg:history_field_emoji}{/when}{#if it_hasNext}, {/if}{/each}</span>
+          {#is 'SERIES_EDITED'}{msg:history_series_edited} <span class="ev-fields">{#each e.fields}{#when it}{#is 'title'}{msg:history_field_title}{#is 'description'}{msg:history_field_description}{#is 'assignee'}{msg:history_field_assignee}{#is 'date'}{msg:history_field_date}{#is 'time'}{msg:history_field_time}{#is 'duration'}{msg:history_field_duration}{#is 'points'}{msg:history_field_points}{#else}{msg:history_field_emoji}{/when}{#if it_hasNext}, {/if}{/each}</span>
+          {#is 'MOVED'}{msg:history_moved} <span class="chip status-{e.from}">{#when e.from}{#is 'TODO'}{msg:col_todo}{#is 'DOING'}{msg:col_doing}{#else}{msg:col_done}{/when}</span> → <span class="chip status-{e.to}">{#when e.to}{#is 'TODO'}{msg:col_todo}{#is 'DOING'}{msg:col_doing}{#else}{msg:col_done}{/when}</span>
+          {#is 'PLANNED'}{#if e.detail}{msg:history_planned(e.detail)}{#else}{msg:history_backlog}{/if}
+          {#is 'TIMER_STARTED'}{msg:history_timer_started}
+          {#is 'TIMER_PAUSED'}{msg:history_timer_paused}
+          {#is 'TIMER_RESET'}{msg:history_timer_reset}
+          {#is 'COMMENTED'}{msg:history_commented}
+          {#is 'PHOTO_ADDED'}{msg:history_photo_added}
+          {#is 'PHOTO_DELETED'}{msg:history_photo_deleted}
+          {#is 'APPROVED'}{msg:history_approved}
+          {#else}{msg:history_sent_back}
+          {/when}
+        </p>
+        {#if (e.type.name == 'COMMENTED' || e.type.name == 'PHOTO_ADDED' || e.type.name == 'PHOTO_DELETED') && e.detail}<q class="ev-detail">{e.detail}</q>{/if}
+        <time datetime="{e.createdAt}">{e.createdAt.dateTime(loc)}</time>
+      </div>
+    </li>
+    {/for}
+  </ol>
+</section>
+{/include}

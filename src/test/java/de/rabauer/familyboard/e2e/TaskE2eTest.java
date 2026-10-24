@@ -160,7 +160,7 @@ class TaskE2eTest extends BrowserTest {
         assertThat(kid.locator("input[name=points]")).hasCount(0);
         kid.locator("form.form button.primary").click();
         assertNull(task(title).date);
-        assertEquals(5, task(title).points, "kids get the default points");
+        assertEquals(0, task(title).points, "kids' own tasks start without points");
 
         kid.navigate("/board");
         assertThat(kid.locator("#backlog")).containsText(title);
@@ -177,32 +177,32 @@ class TaskE2eTest extends BrowserTest {
     @Test
     void editingKeepsOwnSymbolAndChangesLengthThenDeleteAsksFirst() {
         String title = "Bearbeiten " + UUID.randomUUID();
-        Page kid = open(KID);
-        createFor(kid, title, "🐉", null);
+        Page parent = open(PARENT);
+        createFor(parent, title, "🐉", null);
         Task task = task(title);
         assertNull(task.durationMinutes);
 
-        kid.navigate("/tasks/" + task.id + "/edit");
-        assertThat(kid.locator(".emoji-pick:not(.duration-pick) [data-custom-radio]")).isChecked();
-        assertThat(kid.locator("[data-custom-emoji]")).hasValue("🐉");
-        assertThat(kid.locator(".duration-pick input[name=duration]").first()).isChecked();
-        kid.locator("[data-custom-duration]").fill("45");
-        kid.locator("input[name=title]").fill(title + " neu");
-        kid.locator("form.form button.primary").click();
-        assertThat(kid.locator(".task-detail h1")).containsText(title + " neu");
-        assertThat(kid.locator(".facts")).containsText("45 Min.");
+        parent.navigate("/tasks/" + task.id + "/edit");
+        assertThat(parent.locator(".emoji-pick:not(.duration-pick) [data-custom-radio]")).isChecked();
+        assertThat(parent.locator("[data-custom-emoji]")).hasValue("🐉");
+        assertThat(parent.locator(".duration-pick input[name=duration]").first()).isChecked();
+        parent.locator("[data-custom-duration]").fill("45");
+        parent.locator("input[name=title]").fill(title + " neu");
+        parent.locator("form.form button.primary").click();
+        assertThat(parent.locator(".task-detail h1")).containsText(title + " neu");
+        assertThat(parent.locator(".facts")).containsText("45 Min.");
         assertEquals(Integer.valueOf(45), task(title + " neu").durationMinutes);
 
-        kid.navigate("/tasks/" + task.id + "/edit");
-        kid.locator(".duration-pick label", new Page.LocatorOptions().setHasText("ohne")).click();
-        kid.locator("form.form button.primary").click();
+        parent.navigate("/tasks/" + task.id + "/edit");
+        parent.locator(".duration-pick label", new Page.LocatorOptions().setHasText("ohne")).click();
+        parent.locator("form.form button.primary").click();
         assertNull(task(title + " neu").durationMinutes);
 
-        dismissNextDialog(kid);
-        kid.locator("form[action$='/delete'] button").click();
+        dismissNextDialog(parent);
+        parent.locator("form[action$='/delete'] button").click();
         assertEquals(1L, count(title + " neu"));
-        kid.locator("form[action$='/delete'] button").click();
-        kid.waitForURL("**/board**");
+        parent.locator("form[action$='/delete'] button").click();
+        parent.waitForURL("**/board**");
         assertEquals(0L, count(title + " neu"));
     }
 

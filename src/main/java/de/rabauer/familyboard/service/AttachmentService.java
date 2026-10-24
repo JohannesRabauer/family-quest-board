@@ -54,13 +54,16 @@ public class AttachmentService {
     @Inject
     TaskService tasks;
 
+    @Inject
+    HistoryService history;
+
     public Path dir() {
         return Path.of(config.uploadsDir()).toAbsolutePath();
     }
 
-    /** Whether {@code me} may add photos to the task: its assignee, its creator and parents. */
+    /** Whether {@code me} may add photos to the task: parents and the kid it belongs to. */
     public static boolean canAdd(AppUser me, Task task) {
-        return Permissions.canMove(me, task) || Permissions.canEdit(me, task);
+        return Permissions.canContribute(me, task);
     }
 
     public static boolean canDelete(AppUser me, TaskAttachment attachment) {
@@ -104,6 +107,7 @@ public class AttachmentService {
         attachment.thumbName = thumbnail(dir().resolve(stored), base + "-thumb.jpg");
         attachment.createdAt = time.instant();
         attachment.persist();
+        history.record(task, me, de.rabauer.familyboard.model.TaskEvent.Type.PHOTO_ADDED, attachment.fileName);
         return attachment;
     }
 
@@ -114,6 +118,7 @@ public class AttachmentService {
         Task task = attachment.task;
         deleteFiles(attachment);
         attachment.delete();
+        history.record(task, me, de.rabauer.familyboard.model.TaskEvent.Type.PHOTO_DELETED, attachment.fileName);
         return task;
     }
 

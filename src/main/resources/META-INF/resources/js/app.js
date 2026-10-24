@@ -163,6 +163,35 @@
     input.addEventListener('focus', () => { radio.checked = true; });
   });
 
+  // A task's history opens in a dialog on top of the task instead of a page of its own.
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-history]');
+    if (!link || e.ctrlKey || e.metaKey || !window.HTMLDialogElement) { return; }
+    e.preventDefault();
+    fetch(link.href, { credentials: 'same-origin' })
+      .then((response) => response.text())
+      .then((html) => {
+        const content = new DOMParser().parseFromString(html, 'text/html').getElementById('history');
+        if (!content) { location.href = link.href; return; }
+        content.querySelector('.link')?.remove();
+        const dialog = document.createElement('dialog');
+        dialog.className = 'sheet';
+        dialog.setAttribute('aria-label', content.querySelector('h1')?.textContent.trim() || '');
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'sheet-close';
+        close.textContent = '✕';
+        close.setAttribute('aria-label', body.dataset.msgClose || 'Close');
+        close.addEventListener('click', () => dialog.close());
+        dialog.append(close, content);
+        dialog.addEventListener('close', () => dialog.remove());
+        dialog.addEventListener('click', (ev) => { if (ev.target === dialog) { dialog.close(); } });
+        document.body.appendChild(dialog);
+        dialog.showModal();
+      })
+      .catch(() => { location.href = link.href; });
+  });
+
   // Theme buttons on the settings page.
   const themeSwitch = document.querySelector('[data-theme-switch]');
   if (themeSwitch) {

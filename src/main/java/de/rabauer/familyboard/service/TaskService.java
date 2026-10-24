@@ -9,6 +9,7 @@ import de.rabauer.familyboard.model.Chore;
 import de.rabauer.familyboard.model.RecurrenceRule;
 import de.rabauer.familyboard.model.Task;
 import de.rabauer.familyboard.model.TaskComment;
+import de.rabauer.familyboard.model.TaskEvent;
 import de.rabauer.familyboard.model.TaskStatus;
 import de.rabauer.familyboard.model.TaskTemplate;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -33,6 +34,9 @@ public class TaskService {
     @Inject
     AttachmentService attachments;
 
+    @Inject
+    HistoryService history;
+
     /**
      * Creates a task, or a recurring template when the form asks for one (parents only).
      *
@@ -40,7 +44,8 @@ public class TaskService {
      */
     @Transactional
     public Task create(TaskForm form, AppUser me) {
-        AppUser assignee = activeUser(form.assigneeId == null ? me.id : form.assigneeId);
+        // Kids only ever create tasks for themselves.
+        AppUser assignee = activeUser(form.assigneeId == null || me.isChild() ? me.id : form.assigneeId);
         RecurrenceRule rule = me.isParent() ? form.rule() : null;
         if (rule != null) {
             createTemplate(form, rule, assignee, me);
@@ -62,23 +67,72 @@ public class TaskService {
         task.createdAt = time.instant();
         task.notified = isPastDue(task);
         task.persist();
+        history.record(task, me, TaskEvent.Type.CREATED);
         return task;
     }
 
     private void createTemplate(TaskForm form, RecurrenceRule rule, AppUser assignee, AppUser me) {
         TaskTemplate template = new TaskTemplate();
+        template.creator = me;
+        LocalDate start = form.parsedDate();
+        template.startDate = start == null || start.isBefore(time.today()) ? time.today() : start;
+        applyTemplate(template, form, rule, assignee, me);
+        template.persist();
+        days.invalidate();
+    }
+
+    /**
+     * Edits a recurring task (parents). Its upcoming instances that were not started yet follow the
+     * change; instances on days that no longer match are removed, new matching days get one.
+     */
+    @Transactional
+    public TaskTemplate updateTemplate(long id, TaskForm form, AppUser me) {
+        Permissions.require(me.isParent());
+        TaskTemplate template = template(id);
+        RecurrenceRule rule = form.rule();
+        if (rule == null) {
+            throw new BusinessException("error_invalid_repeat");
+        }
+        AppUser assignee = activeUser(form.assigneeId == null ? template.assignee.id : form.assigneeId);
+        applyTemplate(template, form, rule, assignee, me);
+        for (Task task : Task.<Task>list("template = ?1 and date >= ?2 and status = ?3", template, time.today(), TaskStatus.TODO)) {
+            if (!template.matches(task.date)) {
+                removeTask(task);
+                continue;
+            }
+            HistoryService.Snapshot before = HistoryService.Snapshot.of(task);
+            if (!task.assignee.id.equals(assignee.id)) {
+                task.sortOrder = nextSortOrder(assignee, task.date);
+            }
+            task.title = template.title;
+            task.description = template.description;
+            task.assignee = assignee;
+            task.points = template.points;
+            task.emoji = template.emoji;
+            task.timeOfDay = template.timeOfDay;
+            task.durationMinutes = template.durationMinutes;
+            task.notified = isPastDue(task);
+            List<String> changes = before.changes(HistoryService.Snapshot.of(task));
+            if (!changes.isEmpty()) {
+                history.record(task, me, TaskEvent.Type.SERIES_EDITED, String.join(",", changes));
+            }
+        }
+        days.invalidate();
+        return template;
+    }
+
+    private void applyTemplate(TaskTemplate template, TaskForm form, RecurrenceRule rule, AppUser assignee, AppUser me) {
         template.title = form.cleanTitle();
         template.description = form.cleanDescription();
         template.assignee = assignee;
-        template.creator = me;
         template.points = pointsFor(form, me);
         template.rule = rule;
         template.timeOfDay = form.parsedTime();
         template.durationMinutes = form.cleanDuration();
         template.emoji = form.cleanEmoji();
-        LocalDate start = form.parsedDate();
-        template.startDate = start == null || start.isBefore(time.today()) ? time.today() : start;
         template.endDate = form.parsedEndDate();
+        template.daysMask = 0;
+        template.dayOfMonth = null;
         if (rule == RecurrenceRule.WEEKDAYS) {
             int mask = 0;
             for (Integer day : form.days == null ? List.<Integer>of() : form.days) {
@@ -101,14 +155,21 @@ public class TaskService {
         if (template.endDate != null && template.endDate.isBefore(template.startDate)) {
             throw new BusinessException("error_end_before_start");
         }
-        template.persist();
-        days.invalidate();
+    }
+
+    public TaskTemplate template(long id) {
+        TaskTemplate template = TaskTemplate.findById(id);
+        if (template == null) {
+            throw new BusinessException("error_not_found");
+        }
+        return template;
     }
 
     @Transactional
     public Task update(long id, TaskForm form, AppUser me) {
         Task task = find(id);
         Permissions.require(Permissions.canEdit(me, task));
+        HistoryService.Snapshot before = HistoryService.Snapshot.of(task);
         AppUser assignee = activeUser(form.assigneeId == null ? task.assignee.id : form.assigneeId);
         LocalDate newDate = form.parsedDate();
         if (!assignee.id.equals(task.assignee.id) || !java.util.Objects.equals(newDate, task.date)) {
@@ -130,6 +191,10 @@ public class TaskService {
             task.points = pointsFor(form, me);
         }
         task.notified = isPastDue(task);
+        List<String> changes = before.changes(HistoryService.Snapshot.of(task));
+        if (!changes.isEmpty()) {
+            history.record(task, me, TaskEvent.Type.EDITED, String.join(",", changes));
+        }
         return task;
     }
 
@@ -137,8 +202,14 @@ public class TaskService {
     public void delete(long id, AppUser me) {
         Task task = find(id);
         Permissions.require(Permissions.canEdit(me, task));
+        removeTask(task);
+    }
+
+    /** Deletes a task with everything that hangs on it (photos, comments, history). */
+    private void removeTask(Task task) {
         attachments.deleteAllOf(task);
         TaskComment.delete("task", task);
+        TaskEvent.delete("task", task);
         de.rabauer.familyboard.model.PointEntry.update("task = null where task = ?1", task);
         task.delete();
     }
@@ -155,7 +226,7 @@ public class TaskService {
         if (status == TaskStatus.APPROVED) {
             throw new BusinessException("error_forbidden");
         }
-        setStatus(task, status);
+        setStatus(task, status, me);
         int index = 0;
         for (Long cardId : order) {
             Task card = Task.findById(cardId);
@@ -172,7 +243,7 @@ public class TaskService {
     public Task advance(long id, AppUser me) {
         Task task = find(id);
         Permissions.require(Permissions.canMove(me, task));
-        setStatus(task, task.status == TaskStatus.TODO ? TaskStatus.DOING : TaskStatus.DONE);
+        setStatus(task, task.status == TaskStatus.TODO ? TaskStatus.DOING : TaskStatus.DONE, me);
         task.sortOrder = Integer.MAX_VALUE / 2;
         return task;
     }
@@ -185,7 +256,7 @@ public class TaskService {
         if (task.status == TaskStatus.TODO) {
             return task;
         }
-        setStatus(task, task.status == TaskStatus.DONE ? TaskStatus.DOING : TaskStatus.TODO);
+        setStatus(task, task.status == TaskStatus.DONE ? TaskStatus.DOING : TaskStatus.TODO, me);
         task.sortOrder = Integer.MAX_VALUE / 2;
         return task;
     }
@@ -203,7 +274,7 @@ public class TaskService {
                 || (target == TaskStatus.TODO && task.status == TaskStatus.DOING)
                 || (target == TaskStatus.DOING && task.status == TaskStatus.DONE);
         if (allowed) {
-            setStatus(task, target);
+            setStatus(task, target, me);
             task.sortOrder = Integer.MAX_VALUE / 2;
         } else if (task.status != target) {
             throw new BusinessException("error_invalid_status");
@@ -224,6 +295,7 @@ public class TaskService {
             }
             task.startedAt = time.instant();
             task.timerNotified = false;
+            history.record(task, me, TaskEvent.Type.TIMER_STARTED);
         }
         return task;
     }
@@ -237,6 +309,7 @@ public class TaskService {
             long used = task.durationSeconds() - task.remainingSeconds(time.instant());
             task.timerElapsedSeconds = (int) Math.max(1, used);
             task.startedAt = null;
+            history.record(task, me, TaskEvent.Type.TIMER_PAUSED);
         }
         return task;
     }
@@ -248,6 +321,7 @@ public class TaskService {
         task.startedAt = null;
         task.timerElapsedSeconds = 0;
         task.timerNotified = false;
+        history.record(task, me, TaskEvent.Type.TIMER_RESET);
         return task;
     }
 
@@ -260,13 +334,15 @@ public class TaskService {
         return task;
     }
 
-    private void setStatus(Task task, TaskStatus status) {
+    private void setStatus(Task task, TaskStatus status, AppUser me) {
         if (status == TaskStatus.DONE && task.status != TaskStatus.DONE) {
             task.completedAt = time.instant();
         } else if (status != TaskStatus.DONE) {
             task.completedAt = null;
         }
+        TaskStatus before = task.status;
         task.status = status;
+        history.moved(task, me, before);
     }
 
     @Transactional
@@ -276,6 +352,7 @@ public class TaskService {
         task.status = TaskStatus.APPROVED;
         task.approvedBy = parent;
         points.creditTask(task, parent);
+        history.record(task, parent, TaskEvent.Type.APPROVED);
         return task;
     }
 
@@ -286,6 +363,7 @@ public class TaskService {
         Permissions.require(Permissions.canApprove(parent, task));
         task.status = TaskStatus.DOING;
         task.completedAt = null;
+        history.record(task, parent, TaskEvent.Type.SENT_BACK);
         return task;
     }
 
@@ -298,6 +376,7 @@ public class TaskService {
         task.originalDate = date;
         task.sortOrder = nextSortOrder(task.assignee, date);
         task.notified = isPastDue(task);
+        history.record(task, me, TaskEvent.Type.PLANNED, date == null ? "" : date.toString());
         return task;
     }
 
@@ -320,6 +399,7 @@ public class TaskService {
         task.sortOrder = nextSortOrder(me, task.date);
         task.createdAt = time.instant();
         task.persist();
+        history.record(task, me, TaskEvent.Type.CREATED, "chore");
         return task;
     }
 
@@ -329,12 +409,15 @@ public class TaskService {
         if (clean == null) {
             throw new BusinessException("error_comment_empty");
         }
+        Task task = find(taskId);
+        Permissions.require(Permissions.canContribute(me, task));
         TaskComment comment = new TaskComment();
-        comment.task = find(taskId);
+        comment.task = task;
         comment.author = me;
         comment.text = clean;
         comment.createdAt = time.instant();
         comment.persist();
+        history.record(task, me, TaskEvent.Type.COMMENTED, clean.length() > 120 ? clean.substring(0, 119) + "…" : clean);
         return comment;
     }
 
@@ -348,9 +431,7 @@ public class TaskService {
         LocalDate today = time.today();
         template.endDate = today.minusDays(1);
         for (Task task : Task.<Task>list("template = ?1 and date >= ?2 and status = ?3", template, today, TaskStatus.TODO)) {
-            attachments.deleteAllOf(task);
-            TaskComment.delete("task", task);
-            task.delete();
+            removeTask(task);
         }
         days.invalidate();
     }
@@ -363,8 +444,12 @@ public class TaskService {
         return task;
     }
 
+    /** Kids' own tasks start without points (a parent can add some); parents choose freely. */
     private int pointsFor(TaskForm form, AppUser me) {
-        if (!me.isParent() || form.points == null) {
+        if (!me.isParent()) {
+            return 0;
+        }
+        if (form.points == null) {
             return config.defaultPoints();
         }
         return Math.max(0, Math.min(form.points, 1000));

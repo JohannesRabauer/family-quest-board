@@ -7,11 +7,12 @@ The full specification is in [SPEC.md](SPEC.md).
 ## Features
 
 - **Daily boards** per person with To do / Doing / Done, drag and drop (SortableJS) plus a ➜ button for phones, day navigation and a family view.
-- **Tasks** for anyone from anyone: one-off, dated, or backlog ("someday"); emoji, time, notes, comments.
+- **Tasks**: parents create them for anyone; kids create tasks only for themselves and without points (a parent can add points). Kids work only on their own tasks: move them, run the timer, comment and add photos; editing and deleting is for parents. One-off, dated, or backlog ("someday"); emoji, time, notes, comments.
+- **History** of every task (created, edited fields, moves, timer, comments, photos, approvals: who and when) in a dialog on the task page.
 - **Task length and timer**: an optional length (10/15/30 minutes or any other). The timer is its own control on the task page: start, pause, and reset (asks first, then stays stopped). It is independent of the task's column: starting or finishing a task does not touch it, and running out does not finish the task. When time is up: a gentle 10-second chime (also in a background tab) and a push notification.
 - **Photos** on tasks: add them on the task page or in the "new task" form (phones shrink them before uploading), see them in a gallery with a full-screen viewer (swipe, arrow keys), as a cover on the board card and next to finished tasks on the approvals page. Stored in `data/uploads`, copied to `backups/uploads` nightly.
-- **Recurring tasks** (parents): daily, chosen weekdays, weekly, monthly, with an optional time. Instances are generated nightly, on startup and when a board is opened. Unfinished one-off tasks roll over to today and are marked overdue.
-- **Rewards**: points are credited only when a parent approves a finished task. Kids pick extra chores from a catalog and redeem points in the reward shop; a parent confirms each redemption. Every change is a ledger row, so balances are auditable. Parents can give bonuses and penalties.
+- **Recurring tasks** (parents): daily, chosen weekdays, weekly, monthly, with an optional time. Editable as a series; days not started yet follow the change. Instances are generated nightly, on startup and when a board is opened. Unfinished one-off tasks roll over to today and are marked overdue.
+- **Rewards**: points are credited only when a parent approves a finished task, and they are valid only on that day (every morning starts at 0). Kids pick extra chores from a catalog and redeem points in the reward shop; a parent confirms each redemption. Every change is a ledger row, so balances are auditable. Parents can give bonuses and penalties.
 - **Streaks** (days in a row with everything done) and confetti.
 - **Notifications**: Web Push at a task's time and an optional morning summary; in-page toasts and an app badge while the app is open.
 - **Login with Google** only, restricted to an allow-list of emails mapped to the roles PARENT and CHILD.
@@ -52,7 +53,7 @@ Everything is set through environment variables; see [.env.example](.env.example
 | `SESSION_SECRET` | 32+ characters, encrypts the login cookie |
 | `VAPID_SUBJECT` | Contact for push services; keys are generated automatically |
 | `FAMILY_ZONE` | Time zone that defines "today" (default `Europe/Berlin`) |
-| `FAMILY_DEFAULT_POINTS` | Points for tasks kids create themselves (default 5) |
+| `FAMILY_DEFAULT_POINTS` | Points a parent's new task starts with (default 5); kids' own tasks start at 0 |
 | `FAMILY_MORNING_CRON` | When the morning summary is sent (default 07:00) |
 
 ## Deploy to the Raspberry Pi

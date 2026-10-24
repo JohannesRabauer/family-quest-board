@@ -723,4 +723,103 @@ public interface AppMessages {
 
     @Message
     String family_waiting(long count);
+
+    @Message
+    String field_points_child_none();
+
+    @Message
+    String points_today_note();
+
+    @Message
+    String history_title();
+
+    @Message
+    String history_open();
+
+    @Message
+    String history_empty();
+
+    @Message
+    String history_system();
+
+    @Message
+    String history_created();
+
+    @Message
+    String history_created_chore();
+
+    @Message
+    String history_created_recurring();
+
+    @Message
+    String history_edited();
+
+    @Message
+    String history_series_edited();
+
+    @Message
+    String history_moved();
+
+    @Message
+    String history_planned(String date);
+
+    @Message
+    String history_backlog();
+
+    @Message
+    String history_timer_started();
+
+    @Message
+    String history_timer_paused();
+
+    @Message
+    String history_timer_reset();
+
+    @Message
+    String history_commented();
+
+    @Message
+    String history_photo_added();
+
+    @Message
+    String history_photo_deleted();
+
+    @Message
+    String history_approved();
+
+    @Message
+    String history_sent_back();
+
+    @Message
+    String series_edit();
+
+    @Message
+    String series_edit_hint();
+
+    @Message
+    String series_edit_link();
+
+    @Message
+    String history_field_title();
+
+    @Message
+    String history_field_description();
+
+    @Message
+    String history_field_assignee();
+
+    @Message
+    String history_field_date();
+
+    @Message
+    String history_field_time();
+
+    @Message
+    String history_field_duration();
+
+    @Message
+    String history_field_points();
+
+    @Message
+    String history_field_emoji();
 }

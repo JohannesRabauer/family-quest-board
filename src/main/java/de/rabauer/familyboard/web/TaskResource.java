@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.jboss.resteasy.reactive.RestForm;
 import org.jboss.resteasy.reactive.RestPath;
@@ -15,7 +16,9 @@ import de.rabauer.familyboard.model.AppUser;
 import de.rabauer.familyboard.model.Task;
 import de.rabauer.familyboard.model.TaskAttachment;
 import de.rabauer.familyboard.model.TaskComment;
+import de.rabauer.familyboard.model.TaskEvent;
 import de.rabauer.familyboard.model.TaskStatus;
+import de.rabauer.familyboard.model.TaskTemplate;
 import de.rabauer.familyboard.security.Roles;
 import de.rabauer.familyboard.service.BusinessException;
 import de.rabauer.familyboard.service.Permissions;
@@ -46,6 +49,9 @@ public class TaskResource {
     Template taskDetail;
 
     @Inject
+    Template taskHistory;
+
+    @Inject
     Template comment;
 
     @Inject
@@ -69,12 +75,21 @@ public class TaskResource {
     /** Suggested symbols; any other one can be typed in. */
     static final List<String> EMOJIS = List.of("📚", "🧹", "🛏️", "🐕", "🍳", "🦷", "🎹", "🎸", "⌨️", "⚽", "🛒", "🌱", "🧺", "🎨");
 
+    /** What the task form shows: a new task, an existing task, or a recurring task's series. */
+    public record FormValues(String mode, String action, String cancel, String title, String emoji, Long assigneeId,
+            LocalDate date, String time, Integer duration, int points, String description, String repeat,
+            Set<Integer> days, Integer dayOfMonth, LocalDate endDate) {
+    }
+
     @GET
     @Path("new")
     public TemplateInstance newTask(@RestQuery String date, @RestQuery Long assignee, @RestQuery boolean backlog) {
         AppUser me = views.me();
         LocalDate day = backlog ? null : views.dateOrToday(date);
-        return form(null, assignee == null ? me.id : assignee, day);
+        // Kids only create tasks for themselves.
+        Long assigneeId = assignee == null || me.isChild() ? me.id : assignee;
+        return form(new FormValues("new", "/tasks", "/board", null, null, assigneeId, day, null, null, 5, null, null,
+                Set.of(1, 2, 3, 4, 5), null, null));
     }
 
     @GET
@@ -82,20 +97,50 @@ public class TaskResource {
     public TemplateInstance edit(@RestPath long id) {
         Task task = tasks.find(id);
         Permissions.require(Permissions.canEdit(views.me(), task));
-        return form(task, task.assignee.id, task.date);
+        return form(new FormValues("edit", "/tasks/" + id, "/tasks/" + id, task.title, task.emoji, task.assignee.id, task.date,
+                task.timeOfDay == null ? null : Formats.hm(task.timeOfDay), task.durationMinutes, task.points, task.description,
+                null, Set.of(), null, null));
     }
 
-    private TemplateInstance form(Task task, Long assigneeId, LocalDate date) {
+    /** A recurring task's series (parents): the same form, with the repeat rule open. */
+    @GET
+    @Path("series/{id}/edit")
+    @RolesAllowed(Roles.PARENT)
+    public TemplateInstance editSeries(@RestPath long id, @RestQuery Long from) {
+        TaskTemplate t = tasks.template(id);
+        Set<Integer> days = t.days().stream().map(java.time.DayOfWeek::getValue).collect(java.util.stream.Collectors.toSet());
+        String back = from == null ? "/admin#recurring" : "/tasks/" + from;
+        return form(new FormValues("series", "/tasks/series/" + id + (from == null ? "" : "?from=" + from), back, t.title, t.emoji,
+                t.assignee.id, null, t.timeOfDay == null ? null : Formats.hm(t.timeOfDay), t.durationMinutes, t.points,
+                t.description, t.rule.name(), days, t.dayOfMonth, t.endDate));
+    }
+
+    @POST
+    @Path("series/{id}")
+    @RolesAllowed(Roles.PARENT)
+    public Response updateSeries(@RestPath long id, @RestQuery Long from, @BeanParam TaskForm form) {
+        tasks.updateTemplate(id, form, views.me());
+        return Views.redirect(from == null ? "/admin?saved=" + id + "#recurring" : "/tasks/" + from);
+    }
+
+    private TemplateInstance form(FormValues values) {
         return views.page(taskForm, "board")
-                .data("task", task)
-                .data("assigneeId", assigneeId)
-                .data("date", date)
+                .data("f", values)
                 .data("users", AppUser.listActive())
                 .data("weekdays", List.of(java.time.DayOfWeek.values()))
                 .data("emojis", EMOJIS)
-                .data("customEmoji", task != null && task.emoji != null && !EMOJIS.contains(task.emoji))
-                .data("durations", DURATIONS)
-                .data("duration", task == null ? null : task.durationMinutes);
+                .data("customEmoji", values.emoji() != null && !EMOJIS.contains(values.emoji()))
+                .data("durations", DURATIONS);
+    }
+
+    /** Who did what to the task; shown in a dialog on the task page (or as a page without JavaScript). */
+    @GET
+    @Path("{id}/history")
+    public TemplateInstance history(@RestPath long id) {
+        Task task = tasks.find(id);
+        return views.page(taskHistory, "board")
+                .data("t", task)
+                .data("events", TaskEvent.listFor(task));
     }
 
     @POST
@@ -122,6 +167,7 @@ public class TaskResource {
                 .data("card", boards.card(me, task))
                 .data("comments", TaskComment.listFor(task))
                 .data("photos", TaskAttachment.listFor(task))
+                .data("canComment", Permissions.canContribute(me, task))
                 .data("canAddPhotos", AttachmentService.canAdd(me, task));
     }
 

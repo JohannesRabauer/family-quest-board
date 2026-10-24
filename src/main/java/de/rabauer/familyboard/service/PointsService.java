@@ -16,10 +16,13 @@ public class PointsService {
     @Inject
     TimeService time;
 
-    /** Points the user can spend: confirmed entries minus redemptions still waiting for a parent. */
+    /**
+     * Points the user can spend today: today's confirmed entries minus today's redemptions still
+     * waiting for a parent. Every day starts at zero; points do not carry over.
+     */
     public int available(AppUser user) {
-        Long sum = PointEntry.find("select coalesce(sum(delta), 0) from PointEntry where user = ?1 and (confirmed = true or delta < 0)", user)
-                .project(Long.class).firstResult();
+        Long sum = PointEntry.find("select coalesce(sum(delta), 0) from PointEntry where user = ?1 and validOn = ?2 and (confirmed = true or delta < 0)",
+                user, time.today()).project(Long.class).firstResult();
         return sum == null ? 0 : sum.intValue();
     }
 
@@ -87,6 +90,7 @@ public class PointsService {
         entry.reason = reason;
         entry.createdBy = createdBy;
         entry.createdAt = time.instant();
+        entry.validOn = time.today();
         entry.confirmed = true;
         return entry;
     }

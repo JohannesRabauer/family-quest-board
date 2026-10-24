@@ -1,53 +1,58 @@
 {#include layout}
-{#title}{#if task}{msg:task_edit}{#else}{msg:task_new}{/if}{/title}
+{#title}{#when f.mode}{#is 'edit'}{msg:task_edit}{#is 'series'}{msg:series_edit}{#else}{msg:task_new}{/when}{/title}
 
 <section class="panel">
-  <h1>{#if task}✏️ {msg:task_edit}{#else}✨ {msg:task_new}{/if}</h1>
-  <form method="post" action="{#if task}/tasks/{task.id}{#else}/tasks{/if}" class="form"{#if !task} enctype="multipart/form-data"{/if}>
+  <h1>{#when f.mode}{#is 'edit'}✏️ {msg:task_edit}{#is 'series'}🔁 {msg:series_edit}{#else}✨ {msg:task_new}{/when}</h1>
+  {#if f.mode == 'series'}<p class="note">🔁 {msg:series_edit_hint}</p>{/if}
+  <form method="post" action="{f.action}" class="form"{#if f.mode == 'new'} enctype="multipart/form-data"{/if}>
     <label>{msg:field_title}
-      <input name="title" required maxlength="200" value="{#if task}{task.title}{/if}" placeholder="{msg:field_title_hint}" autofocus>
+      <input name="title" required maxlength="200" value="{f.title ?: ''}" placeholder="{msg:field_title_hint}" autofocus>
     </label>
 
     <fieldset class="emoji-pick">
       <legend>{msg:field_emoji}</legend>
-      <label class="emoji-opt"><input type="radio" name="emoji" value=""{#if !task || !task.emoji} checked{/if}><span>📌</span></label>
+      <label class="emoji-opt"><input type="radio" name="emoji" value=""{#if !f.emoji} checked{/if}><span>📌</span></label>
       {#for e in emojis}
-      <label class="emoji-opt"><input type="radio" name="emoji" value="{e}"{#if task && task.emoji == e} checked{/if}><span>{e}</span></label>
+      <label class="emoji-opt"><input type="radio" name="emoji" value="{e}"{#if f.emoji == e} checked{/if}><span>{e}</span></label>
       {/for}
-      <label class="emoji-opt custom"><input type="radio" name="emoji" value="{#if customEmoji}{task.emoji}{/if}" data-custom-radio{#if customEmoji} checked{/if}><span>✍️</span></label>
-      <input class="emoji-input" maxlength="16" placeholder="{msg:field_emoji_custom}" value="{#if customEmoji}{task.emoji}{/if}" aria-label="{msg:field_emoji_custom}" data-custom-emoji>
+      <label class="emoji-opt custom"><input type="radio" name="emoji" value="{#if customEmoji}{f.emoji}{/if}" data-custom-radio{#if customEmoji} checked{/if}><span>✍️</span></label>
+      <input class="emoji-input" maxlength="16" placeholder="{msg:field_emoji_custom}" value="{#if customEmoji}{f.emoji}{/if}" aria-label="{msg:field_emoji_custom}" data-custom-emoji>
     </fieldset>
 
+    {#if me.isParent}
     <label>{msg:field_assignee}
       <select name="assigneeId">
         {#for u in users}
-        <option value="{u.id}"{#if u.id == assigneeId} selected{/if}>{u.displayName}</option>
+        <option value="{u.id}"{#if u.id == f.assigneeId} selected{/if}>{u.displayName}</option>
         {/for}
       </select>
     </label>
+    {/if}
 
     <div class="row">
+      {#if f.mode != 'series'}
       <label>{msg:field_date}
-        <input type="date" name="date" value="{#if date}{date}{/if}">
+        <input type="date" name="date" value="{#if f.date}{f.date}{/if}">
         <small class="muted">{msg:field_date_hint}</small>
       </label>
+      {/if}
       <label>{msg:field_time}
-        <input type="time" name="time" value="{#if task && task.timeOfDay}{task.timeOfDay.hm}{/if}">
+        <input type="time" name="time" value="{f.time ?: ''}">
         <small class="muted">{msg:field_time_hint}</small>
       </label>
     </div>
 
-    {#durationPick value=duration durations=durations /}
+    {#durationPick value=f.duration durations=durations /}
 
     {#if me.isParent}
     <label>{msg:field_points}
-      <input type="number" name="points" min="0" max="1000" value="{#if task}{task.points}{#else}5{/if}">
+      <input type="number" name="points" min="0" max="1000" value="{f.points}">
     </label>
     {#else}
-    <p class="muted">⭐ {msg:field_points_child}</p>
+    <p class="muted">⭐ {msg:field_points_child_none}</p>
     {/if}
 
-    {#if !task}
+    {#if f.mode == 'new'}
     <div class="photo-field">
       <label class="photo-pick">
         <input type="file" name="photos" accept="image/*" multiple data-photo-input>
@@ -59,40 +64,40 @@
     {/if}
 
     <label>{msg:field_description}
-      <textarea name="description" rows="3" maxlength="2000">{#if task}{task.description ?: ''}{/if}</textarea>
+      <textarea name="description" rows="3" maxlength="2000">{f.description ?: ''}</textarea>
     </label>
 
-    {#if me.isParent && !task}
-    <details class="repeat">
+    {#if me.isParent && f.mode != 'edit'}
+    <details class="repeat"{#if f.mode == 'series'} open{/if}>
       <summary>🔁 {msg:repeat_title}</summary>
       <label>{msg:repeat_rule}
         <select name="repeat" data-repeat>
-          <option value="NONE">{msg:repeat_none}</option>
-          <option value="DAILY">{msg:repeat_daily}</option>
-          <option value="WEEKDAYS">{msg:repeat_weekdays}</option>
-          <option value="WEEKLY">{msg:repeat_weekly}</option>
-          <option value="MONTHLY">{msg:repeat_monthly}</option>
+          {#if f.mode == 'new'}<option value="NONE">{msg:repeat_none}</option>{/if}
+          <option value="DAILY"{#if f.repeat == 'DAILY'} selected{/if}>{msg:repeat_daily}</option>
+          <option value="WEEKDAYS"{#if f.repeat == 'WEEKDAYS'} selected{/if}>{msg:repeat_weekdays}</option>
+          <option value="WEEKLY"{#if f.repeat == 'WEEKLY'} selected{/if}>{msg:repeat_weekly}</option>
+          <option value="MONTHLY"{#if f.repeat == 'MONTHLY'} selected{/if}>{msg:repeat_monthly}</option>
         </select>
       </label>
       <fieldset class="weekdays" data-show-for="WEEKDAYS">
         <legend>{msg:repeat_days}</legend>
         {#for d in weekdays}
-        <label class="day-opt"><input type="checkbox" name="days" value="{d.number}"{#if d.number <= 5} checked{/if}><span>{d.dayName(loc)}</span></label>
+        <label class="day-opt"><input type="checkbox" name="days" value="{d.number}"{#if f.days.contains(d.number)} checked{/if}><span>{d.dayName(loc)}</span></label>
         {/for}
       </fieldset>
       <label data-show-for="MONTHLY">{msg:repeat_day_of_month}
-        <input type="number" name="dayOfMonth" min="1" max="31" placeholder="1">
+        <input type="number" name="dayOfMonth" min="1" max="31" placeholder="1" value="{f.dayOfMonth ?: ''}">
       </label>
       <label>{msg:repeat_end}
-        <input type="date" name="endDate">
+        <input type="date" name="endDate" value="{#if f.endDate}{f.endDate}{/if}">
       </label>
       <p class="muted">{msg:repeat_hint}</p>
     </details>
     {/if}
 
     <div class="actions">
-      <button class="btn primary">{#if task}💾 {msg:save}{#else}✨ {msg:create}{/if}</button>
-      <a class="btn ghost" href="{#if task}/tasks/{task.id}{#else}/board{/if}">{msg:cancel}</a>
+      <button class="btn primary">{#if f.mode == 'new'}✨ {msg:create}{#else}💾 {msg:save}{/if}</button>
+      <a class="btn ghost" href="{f.cancel}">{msg:cancel}</a>
     </div>
   </form>
 </section>

@@ -108,7 +108,8 @@ public class PhotoTest {
         List<TaskAttachment> photos = list(id);
         assertEquals(2, photos.size());
 
-        as(KID).post("/tasks/" + id + "/delete").then().statusCode(303);
+        as(KID).post("/tasks/" + id + "/delete").then().statusCode(422);
+        as(PARENT).post("/tasks/" + id + "/delete").then().statusCode(303);
         for (TaskAttachment photo : photos) {
             assertFalse(Files.exists(attachments.dir().resolve(photo.storedName)));
             assertFalse(Files.exists(attachments.dir().resolve(photo.thumbName)));

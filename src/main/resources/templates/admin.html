@@ -66,7 +66,7 @@
     {#for t in templates}
     <li style="--accent:{t.assignee.color}">
       {#avatar user=t.assignee /}
-      <div class="grow">
+      <div class="approval-info">
         <b>{t.emoji ?: '🔁'} {t.title}</b>
         <div class="muted">
           {t.assignee.displayName} · ⭐ {t.points} ·
@@ -75,7 +75,10 @@
           {#if t.endDate} · {msg:repeat_until(t.endDate.shortDate(loc))}{/if}
         </div>
       </div>
-      <form method="post" action="/admin/recurring/{t.id}/stop" data-confirm="{msg:admin_recurring_stop_confirm}"><button class="btn small danger">⏹ {msg:admin_recurring_stop}</button></form>
+      <div class="approval-actions">
+        <a class="btn small" href="/tasks/series/{t.id}/edit">✏️ {msg:edit}</a>
+        <form method="post" action="/admin/recurring/{t.id}/stop" data-confirm="{msg:admin_recurring_stop_confirm}"><button class="btn small danger">⏹ {msg:admin_recurring_stop}</button></form>
+      </div>
     </li>
     {/for}
   </ul>

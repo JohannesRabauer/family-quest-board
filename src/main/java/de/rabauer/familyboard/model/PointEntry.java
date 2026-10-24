@@ -1,6 +1,7 @@
 package de.rabauer.familyboard.model;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
@@ -42,6 +43,9 @@ public class PointEntry extends PanacheEntityBase {
     public AppUser createdBy;
 
     public Instant createdAt;
+
+    /** The day these points count for; points are only valid on their own day. */
+    public LocalDate validOn;
 
     /** Redemptions stay unconfirmed until a parent confirms them; everything else is confirmed at once. */
     public boolean confirmed;
