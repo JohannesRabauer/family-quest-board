@@ -624,4 +624,16 @@ public interface AppMessages {
 
     @Message
     String timer_of();
+
+    @Message
+    String timer_reset();
+
+    @Message
+    String timer_reset_confirm();
+
+    @Message
+    String timer_alarm_stop();
+
+    @Message
+    String push_timer_body();
 }

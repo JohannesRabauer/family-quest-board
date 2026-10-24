@@ -874,6 +874,30 @@ label.check { display: inline-flex; align-items: center; gap: 6px; font-weight: 
 .task-detail.celebrate { animation: celebrate .8s cubic-bezier(.34, 1.56, .64, 1); }
 .task-detail.wiggle { animation: wiggle .5s ease; }
 
+.alarm-stop {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 75;
+  transform: translateX(-50%);
+  min-height: 56px;
+  padding: 10px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 900;
+  box-shadow: 0 10px 30px rgba(224, 49, 49, .45);
+  cursor: pointer;
+  animation: alarm-pulse 1s ease-in-out infinite;
+}
+
+.alarm-stop[hidden] { display: none; }
+
+@keyframes alarm-pulse { 50% { transform: translateX(-50%) scale(1.06); } }
+
 .rocket {
   position: fixed;
   z-index: 70;

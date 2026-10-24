@@ -98,12 +98,24 @@ class TaskFlowTest {
         assertNotNull(findTask(title).startedAt);
         as(KID).get("/tasks/" + task.id).then().statusCode(200).body(containsString("data-remaining="));
 
+        // The timer can be set back to the full length, but only while the task is in Doing.
+        QuarkusTransaction.requiringNew().run(() -> {
+            Task t = Task.findById(task.id);
+            t.startedAt = t.startedAt.minusSeconds(3600);
+            t.timerNotified = true;
+        });
+        as(KID).header("Accept", "application/json").post("/tasks/" + task.id + "/timer/reset").then()
+                .statusCode(200).body("remainingSeconds", org.hamcrest.Matchers.greaterThan(890));
+        assertEquals(false, findTask(title).timerNotified);
+        as(KID2).header("Accept", "application/json").post("/tasks/" + task.id + "/timer/reset").then().statusCode(422);
+
         // Without JavaScript the form post redirects back to the task.
         as(KID).formParam("to", "DONE").post("/tasks/" + task.id + "/step").then()
                 .statusCode(303);
         assertEquals(TaskStatus.DONE, findTask(title).status);
         as(KID).header("Accept", "application/json").formParam("to", "DOING").post("/tasks/" + task.id + "/step").then()
                 .statusCode(422);
+        as(KID).header("Accept", "application/json").post("/tasks/" + task.id + "/timer/reset").then().statusCode(422);
     }
 
     @Test

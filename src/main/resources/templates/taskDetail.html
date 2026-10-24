@@ -36,6 +36,11 @@
       <input type="hidden" name="to" value="DONE">
       <button class="btn ok big">🎉 {msg:task_finish}</button>
     </form>
+    {#if t.hasDuration}
+    <form method="post" action="/tasks/{t.id}/timer/reset" data-task-step data-ask="{msg:timer_reset_confirm}">
+      <button class="btn ghost small">🔄 {msg:timer_reset}</button>
+    </form>
+    {/if}
     {/if}
   </div>
   {/if}

@@ -14,6 +14,8 @@
       {#for e in emojis}
       <label class="emoji-opt"><input type="radio" name="emoji" value="{e}"{#if task && task.emoji == e} checked{/if}><span>{e}</span></label>
       {/for}
+      <label class="emoji-opt custom"><input type="radio" name="emoji" value="{#if customEmoji}{task.emoji}{/if}" data-custom-radio{#if customEmoji} checked{/if}><span>✍️</span></label>
+      <input class="emoji-input" maxlength="16" placeholder="{msg:field_emoji_custom}" value="{#if customEmoji}{task.emoji}{/if}" aria-label="{msg:field_emoji_custom}" data-custom-emoji>
     </fieldset>
 
     <label>{msg:field_assignee}

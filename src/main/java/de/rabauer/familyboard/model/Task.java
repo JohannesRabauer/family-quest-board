@@ -51,6 +51,9 @@ public class Task extends PanacheEntityBase {
     /** When the task last moved to Doing; {@code null} while it is not being worked on. */
     public Instant startedAt;
 
+    /** The "time is up" push for the current timer was sent. */
+    public boolean timerNotified;
+
     public int points;
 
     @Enumerated(EnumType.STRING)
@@ -79,11 +82,20 @@ public class Task extends PanacheEntityBase {
 
     /** Seconds left on the running timer (never negative), or {@code null} when no timer runs. */
     public Long remainingSeconds(Instant now) {
+        Instant end = timerEndsAt();
+        return end == null ? null : Math.max(0, end.getEpochSecond() - now.getEpochSecond());
+    }
+
+    /** When the running timer ends, or {@code null} when no timer runs. */
+    public Instant timerEndsAt() {
         if (!hasDuration() || startedAt == null || status != TaskStatus.DOING) {
             return null;
         }
-        long left = startedAt.plusSeconds(durationSeconds()).getEpochSecond() - now.getEpochSecond();
-        return Math.max(0, left);
+        return startedAt.plusSeconds(durationSeconds());
+    }
+
+    public static List<Task> listTimersToAnnounce() {
+        return list("status = ?1 and durationMinutes > 0 and startedAt is not null and timerNotified = false", TaskStatus.DOING);
     }
 
     public boolean isRecurring() {

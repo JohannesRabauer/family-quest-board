@@ -60,6 +60,9 @@ public class TaskResource {
     /** Quick picks for a task's length in minutes; any other value can be typed in. */
     static final List<Integer> DURATIONS = List.of(10, 15, 30);
 
+    /** Suggested symbols; any other one can be typed in. */
+    static final List<String> EMOJIS = List.of("📚", "🧹", "🛏️", "🐕", "🍳", "🦷", "🎹", "🎸", "⌨️", "⚽", "🛒", "🌱", "🧺", "🎨");
+
     @GET
     @Path("new")
     public TemplateInstance newTask(@RestQuery String date, @RestQuery Long assignee, @RestQuery boolean backlog) {
@@ -83,7 +86,8 @@ public class TaskResource {
                 .data("date", date)
                 .data("users", AppUser.listActive())
                 .data("weekdays", List.of(java.time.DayOfWeek.values()))
-                .data("emojis", List.of("📚", "🧹", "🛏️", "🐕", "🍳", "🦷", "🎹", "🎸", "⌨️", "⚽", "🛒", "🌱", "🧺", "🎨"))
+                .data("emojis", EMOJIS)
+                .data("customEmoji", task != null && task.emoji != null && !EMOJIS.contains(task.emoji))
                 .data("durations", DURATIONS)
                 .data("duration", task == null ? null : task.durationMinutes);
     }
@@ -175,6 +179,17 @@ public class TaskResource {
             throw new BusinessException("error_invalid_status");
         }
         Task task = tasks.step(id, target, views.me());
+        if (views.wantsJson()) {
+            return Response.ok(moved(task), MediaType.APPLICATION_JSON).build();
+        }
+        return Views.redirect("/tasks/" + id);
+    }
+
+    /** Sets a running timer back to the full length (the page asks first). */
+    @POST
+    @Path("{id}/timer/reset")
+    public Response resetTimer(@RestPath long id) {
+        Task task = tasks.resetTimer(id, views.me());
         if (views.wantsJson()) {
             return Response.ok(moved(task), MediaType.APPLICATION_JSON).build();
         }

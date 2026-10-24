@@ -148,6 +148,13 @@
     update();
   }
 
+  // Own symbol: typing one selects the "✍️" option.
+  document.querySelectorAll('[data-custom-emoji]').forEach((input) => {
+    const radio = input.closest('fieldset').querySelector('[data-custom-radio]');
+    input.addEventListener('input', () => { radio.value = input.value.trim(); radio.checked = true; });
+    input.addEventListener('focus', () => { radio.checked = true; });
+  });
+
   // Own task length: typing minutes selects the "✍️" option.
   document.querySelectorAll('[data-duration-pick]').forEach((pick) => {
     const radio = pick.querySelector('[data-custom-radio]');

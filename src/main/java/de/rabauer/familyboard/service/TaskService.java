@@ -117,7 +117,11 @@ public class TaskService {
         task.assignee = assignee;
         task.date = newDate;
         task.timeOfDay = form.parsedTime();
-        task.durationMinutes = form.cleanDuration();
+        Integer duration = form.cleanDuration();
+        if (!java.util.Objects.equals(duration, task.durationMinutes)) {
+            task.timerNotified = false;
+        }
+        task.durationMinutes = duration;
         task.emoji = form.cleanEmoji();
         if (me.isParent() && task.status != TaskStatus.APPROVED) {
             task.points = pointsFor(form, me);
@@ -188,6 +192,23 @@ public class TaskService {
         return task;
     }
 
+    /** Starts the countdown of a task in Doing from the full length again. */
+    @Transactional
+    public Task resetTimer(long id, AppUser me) {
+        Task task = find(id);
+        Permissions.require(Permissions.canMove(me, task));
+        if (task.status != TaskStatus.DOING || !task.hasDuration()) {
+            throw new BusinessException("error_invalid_status");
+        }
+        startTimer(task);
+        return task;
+    }
+
+    private void startTimer(Task task) {
+        task.startedAt = time.instant();
+        task.timerNotified = false;
+    }
+
     private void setStatus(Task task, TaskStatus status) {
         if (status == TaskStatus.DONE && task.status != TaskStatus.DONE) {
             task.completedAt = time.instant();
@@ -195,7 +216,7 @@ public class TaskService {
             task.completedAt = null;
         }
         if (status == TaskStatus.DOING && task.status != TaskStatus.DOING) {
-            task.startedAt = time.instant();
+            startTimer(task);
         } else if (status == TaskStatus.TODO) {
             task.startedAt = null;
         }
@@ -219,7 +240,7 @@ public class TaskService {
         Permissions.require(Permissions.canApprove(parent, task));
         task.status = TaskStatus.DOING;
         task.completedAt = null;
-        task.startedAt = time.instant();
+        startTimer(task);
         return task;
     }
 

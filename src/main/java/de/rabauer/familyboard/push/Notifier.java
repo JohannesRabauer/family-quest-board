@@ -49,6 +49,28 @@ public class Notifier {
         }
     }
 
+    /** "Time is up" for task timers, so kids get it even when the app is in the background. */
+    @Scheduled(every = "15s", delay = 20, delayUnit = java.util.concurrent.TimeUnit.SECONDS,
+            concurrentExecution = ConcurrentExecution.SKIP, identity = "timer-alarms")
+    void sendTimerAlarms() {
+        java.time.Instant now = time.instant();
+        List<Task> finished = QuarkusTransaction.requiringNew().call(() -> {
+            List<Task> tasks = Task.listTimersToAnnounce().stream()
+                    .filter(task -> !task.timerEndsAt().isAfter(now))
+                    .toList();
+            tasks.forEach(task -> {
+                task.timerNotified = true;
+                task.assignee.displayName.length(); // load assignee before the transaction ends
+            });
+            return tasks;
+        });
+        for (Task task : finished) {
+            AppMessages msg = Messages.of(task.assignee.locale);
+            String title = "⏰ " + msg.timer_up() + " " + (task.emoji == null ? "" : task.emoji + " ") + task.title;
+            push.send(task.assignee, title, msg.push_timer_body(), "/tasks/" + task.id);
+        }
+    }
+
     @Scheduled(cron = "${family.push.morning-cron:0 0 7 * * ?}", identity = "morning-summary")
     void sendMorningSummary() {
         LocalDate today = time.today();
