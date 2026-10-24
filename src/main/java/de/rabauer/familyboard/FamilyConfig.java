@@ -14,7 +14,7 @@ public interface FamilyConfig {
     @WithDefault("Europe/Berlin")
     ZoneId zone();
 
-    /** Points a task gets when a child creates it. */
+    /** Points a parent's task gets when the form leaves them out; kids' own tasks start at 0. */
     @WithDefault("5")
     int defaultPoints();
 
