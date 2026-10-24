@@ -84,6 +84,7 @@ public class DayService {
             task.date = date;
             task.originalDate = date;
             task.timeOfDay = template.timeOfDay;
+            task.durationMinutes = template.durationMinutes;
             task.points = template.points;
             task.emoji = template.emoji;
             task.status = TaskStatus.TODO;

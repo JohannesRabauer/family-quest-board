@@ -1,0 +1,10 @@
+<fieldset class="emoji-pick duration-pick" data-duration-pick>
+  <legend>⏱️ {msg:field_duration}</legend>
+  <label class="emoji-opt wide"><input type="radio" name="duration" value=""{#if !value} checked{/if}><span>{msg:duration_none}</span></label>
+  {#for d in durations}
+  <label class="emoji-opt wide"><input type="radio" name="duration" value="{d}"{#if value == d} checked{/if}><span>{d} {msg:minutes_short}</span></label>
+  {/for}
+  <label class="emoji-opt wide custom"><input type="radio" name="duration" value="{#if value && !durations.contains(value)}{value}{/if}" data-custom-radio{#if value && !durations.contains(value)} checked{/if}><span>✍️</span></label>
+  <input class="emoji-input duration-input" type="number" min="1" max="600" inputmode="numeric" placeholder="{msg:minutes_short}" value="{#if value && !durations.contains(value)}{value}{/if}" aria-label="{msg:field_duration} ({msg:minutes_short})" data-custom-duration>
+  <small class="muted">{msg:field_duration_hint}</small>
+</fieldset>

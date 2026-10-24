@@ -2,6 +2,7 @@ package de.rabauer.familyboard.web;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -18,6 +19,7 @@ import de.rabauer.familyboard.service.BusinessException;
 import de.rabauer.familyboard.service.Permissions;
 import de.rabauer.familyboard.service.TaskForm;
 import de.rabauer.familyboard.service.TaskService;
+import de.rabauer.familyboard.service.TimeService;
 import io.quarkus.qute.Template;
 import io.quarkus.qute.TemplateInstance;
 import jakarta.annotation.security.RolesAllowed;
@@ -52,6 +54,12 @@ public class TaskResource {
     @Inject
     BoardService boards;
 
+    @Inject
+    TimeService time;
+
+    /** Quick picks for a task's length in minutes; any other value can be typed in. */
+    static final List<Integer> DURATIONS = List.of(10, 15, 30);
+
     @GET
     @Path("new")
     public TemplateInstance newTask(@RestQuery String date, @RestQuery Long assignee, @RestQuery boolean backlog) {
@@ -75,7 +83,9 @@ public class TaskResource {
                 .data("date", date)
                 .data("users", AppUser.listActive())
                 .data("weekdays", List.of(java.time.DayOfWeek.values()))
-                .data("emojis", List.of("📚", "🧹", "🛏️", "🐕", "🍳", "🦷", "🎹", "⚽", "🛒", "🌱", "🧺", "🎨"));
+                .data("emojis", List.of("📚", "🧹", "🛏️", "🐕", "🍳", "🦷", "🎹", "🎸", "⌨️", "⚽", "🛒", "🌱", "🧺", "🎨"))
+                .data("durations", DURATIONS)
+                .data("duration", task == null ? null : task.durationMinutes);
     }
 
     @POST
@@ -139,7 +149,7 @@ public class TaskResource {
             }
         }
         Task task = tasks.move(id, target, ids, views.me());
-        return Map.of("status", task.status.name(), "awaitingApproval", task.isAwaitingApproval());
+        return moved(task);
     }
 
     /** The "next column" button on a card, for phones where dragging is fiddly. */
@@ -148,7 +158,39 @@ public class TaskResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Map<String, Object> advance(@RestPath long id) {
         Task task = tasks.advance(id, views.me());
-        return Map.of("status", task.status.name(), "awaitingApproval", task.isAwaitingApproval());
+        return moved(task);
+    }
+
+    /**
+     * The "start now" / "finished" buttons on the detail page. Scripts get JSON and animate,
+     * plain form posts are redirected back to the task.
+     */
+    @POST
+    @Path("{id}/step")
+    public Response step(@RestPath long id, @RestForm String to) {
+        TaskStatus target;
+        try {
+            target = TaskStatus.valueOf(to);
+        } catch (RuntimeException e) {
+            throw new BusinessException("error_invalid_status");
+        }
+        Task task = tasks.step(id, target, views.me());
+        if (views.wantsJson()) {
+            return Response.ok(moved(task), MediaType.APPLICATION_JSON).build();
+        }
+        return Views.redirect("/tasks/" + id);
+    }
+
+    private Map<String, Object> moved(Task task) {
+        Map<String, Object> result = new HashMap<>();
+        result.put("status", task.status.name());
+        result.put("awaitingApproval", task.isAwaitingApproval());
+        result.put("points", task.points);
+        Long remaining = task.remainingSeconds(time.instant());
+        if (remaining != null) {
+            result.put("remainingSeconds", remaining);
+        }
+        return result;
     }
 
     @POST

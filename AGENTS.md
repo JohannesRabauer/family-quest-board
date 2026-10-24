@@ -1,0 +1,23 @@
+# Agent notes
+
+Family Quest Board: Quarkus + Qute app, see [README.md](README.md) and [SPEC.md](SPEC.md).
+
+## Deployment: the family's Raspberry Pi
+
+The app runs on a local Raspberry Pi, reachable as the SSH alias `pi4` (user `johannes`). The Compose stack lives in `/home/johannes/family-quest-board` on the Pi (app + Caddy; `.env` with the secrets is only there, never in the repo).
+
+**Every deployment goes through the deploy script**, run from the repo root on Windows:
+
+```powershell
+.\scripts\deploy.ps1
+```
+
+It runs the tests, builds the `linux/arm64` image with Docker Desktop, copies it plus `docker-compose.yml` and `Caddyfile` to the Pi, stops the app, saves a copy of the database to `backups/predeploy/` (last 5 kept), starts the new version and waits until the container is healthy. `-SkipTests` skips the test run. Do not deploy by hand with `docker` or `scp` commands; fix the script instead if something is missing.
+
+When the user asks to "deploy" or to put changes "on the Pi", run this script after the changes are committed and the tests pass, then report the result (healthy or the log tail).
+
+## Working on the code
+
+- Local dev: `.\mvnw.cmd quarkus:dev` (fake login at `/dev/login`), tests: `.\mvnw.cmd test`.
+- Database changes: add a new Flyway file `src/main/resources/db/migration/V<n>__<name>.sql`; never edit an existing one (the Pi's database has already run them).
+- All UI text goes into both `src/main/resources/messages/msg_de.properties` and `msg_en.properties`; German is the default.

@@ -11,14 +11,19 @@ import de.rabauer.familyboard.model.Task;
 import de.rabauer.familyboard.model.TaskComment;
 import de.rabauer.familyboard.model.TaskStatus;
 import de.rabauer.familyboard.service.Permissions;
+import de.rabauer.familyboard.service.TimeService;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 
 /** Builds the view model of a daily board. */
 @ApplicationScoped
 public class BoardService {
 
-    /** A task card plus what the viewer may do with it. */
-    public record Card(Task task, boolean canMove, boolean canEdit, boolean canApprove, long comments) {
+    @Inject
+    TimeService time;
+
+    /** A task card plus what the viewer may do with it; {@code remainingSeconds} is set while a timer runs. */
+    public record Card(Task task, boolean canMove, boolean canEdit, boolean canApprove, long comments, Long remainingSeconds) {
     }
 
     public record Board(AppUser owner, LocalDate date, boolean editable, List<Card> todo, List<Card> doing, List<Card> done) {
@@ -60,9 +65,9 @@ public class BoardService {
         return card(me, task, commentCounts(List.of(task)));
     }
 
-    private static Card card(AppUser me, Task task, Map<Long, Long> comments) {
+    private Card card(AppUser me, Task task, Map<Long, Long> comments) {
         return new Card(task, Permissions.canMove(me, task), Permissions.canEdit(me, task),
-                Permissions.canApprove(me, task), comments.getOrDefault(task.id, 0L));
+                Permissions.canApprove(me, task), comments.getOrDefault(task.id, 0L), task.remainingSeconds(time.instant()));
     }
 
     private static Map<Long, Long> commentCounts(List<Task> tasks) {

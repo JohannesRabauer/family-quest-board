@@ -43,8 +43,14 @@
 
   function finished(card, result) {
     card.dataset.status = result.status;
+    if (result.remainingSeconds != null) {
+      window.fqb.startTimer(card, result.remainingSeconds);
+    } else {
+      window.fqb.stopTimer(card);
+    }
     if (result.status === 'DONE') {
       card.querySelector('.advance')?.remove();
+      card.querySelector('.duration-chip')?.remove();
       card.classList.remove('celebrate');
       void card.offsetWidth; // restart the animation
       card.classList.add('celebrate');

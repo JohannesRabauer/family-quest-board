@@ -21,6 +21,7 @@ public class Chore extends PanacheEntityBase {
     public String title;
     public String emoji;
     public int points;
+    public Integer durationMinutes;
     public boolean active = true;
 
     public static List<Chore> listActive() {

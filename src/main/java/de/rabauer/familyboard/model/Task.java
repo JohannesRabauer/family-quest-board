@@ -44,6 +44,13 @@ public class Task extends PanacheEntityBase {
     public LocalDate originalDate;
 
     public LocalTime timeOfDay;
+
+    /** Optional length in minutes; together with {@link #startedAt} it drives the countdown. */
+    public Integer durationMinutes;
+
+    /** When the task last moved to Doing; {@code null} while it is not being worked on. */
+    public Instant startedAt;
+
     public int points;
 
     @Enumerated(EnumType.STRING)
@@ -60,6 +67,23 @@ public class Task extends PanacheEntityBase {
 
     public boolean isOverdue() {
         return date != null && originalDate != null && originalDate.isBefore(date) && status.isOpen();
+    }
+
+    public boolean hasDuration() {
+        return durationMinutes != null && durationMinutes > 0;
+    }
+
+    public long durationSeconds() {
+        return hasDuration() ? durationMinutes * 60L : 0;
+    }
+
+    /** Seconds left on the running timer (never negative), or {@code null} when no timer runs. */
+    public Long remainingSeconds(Instant now) {
+        if (!hasDuration() || startedAt == null || status != TaskStatus.DOING) {
+            return null;
+        }
+        long left = startedAt.plusSeconds(durationSeconds()).getEpochSecond() - now.getEpochSecond();
+        return Math.max(0, left);
     }
 
     public boolean isRecurring() {

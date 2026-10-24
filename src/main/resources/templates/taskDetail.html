@@ -10,12 +10,35 @@
     <div><dt>{msg:field_created_by}</dt><dd>{t.creator.displayName}</dd></div>
     <div><dt>{msg:field_date}</dt><dd>{#if t.date}{t.date.longDate(loc)}{#else}📦 {msg:backlog}{/if}</dd></div>
     {#if t.timeOfDay}<div><dt>{msg:field_time}</dt><dd>⏰ {t.timeOfDay.hm}</dd></div>{/if}
+    {#if t.hasDuration}<div><dt>{msg:field_duration}</dt><dd>⏱️ {t.durationMinutes} {msg:minutes_short}</dd></div>{/if}
     <div><dt>{msg:field_points}</dt><dd>⭐ {t.points}</dd></div>
     <div><dt>{msg:field_status}</dt><dd><span class="chip status-{t.status.name}">{#when t.status.name}{#is 'TODO'}📝 {msg:col_todo}{#is 'DOING'}🚀 {msg:col_doing}{#is 'DONE'}🎉 {msg:col_done}{#else}✅ {msg:task_approved}{/when}</span>{#if t.isAwaitingApproval} <span class="chip wait">⏳ {msg:task_waiting}</span>{/if}{#if t.isOverdue} <span class="chip warn">{msg:task_overdue}</span>{/if}</dd></div>
     {#if t.isRecurring}<div><dt>🔁</dt><dd>{msg:task_recurring}</dd></div>{/if}
   </dl>
 
   {#if t.description}<p class="description">{t.description}</p>{/if}
+
+  {#if t.status.isOpen && (t.hasDuration || card.canMove)}
+  <div class="quest-step">
+    {#if t.hasDuration && t.status.isOpen}
+    <div class="timer{#if card.remainingSeconds == null} idle{/if}" data-timer data-total="{t.durationSeconds}"{#if card.remainingSeconds != null} data-remaining="{card.remainingSeconds}"{/if}>
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52"/><circle class="bar" cx="60" cy="60" r="52" pathLength="100"/></svg>
+      <div class="timer-face"><b data-timer-text>{t.durationMinutes}:00</b><small>{#if card.remainingSeconds == null}{msg:field_duration}{#else}{msg:timer_left}{/if}</small></div>
+    </div>
+    {/if}
+    {#if card.canMove && t.status.name == 'TODO'}
+    <form method="post" action="/tasks/{t.id}/step" data-task-step data-msg="🚀 {msg:task_started_toast}">
+      <input type="hidden" name="to" value="DOING">
+      <button class="btn primary big">🚀 {msg:task_start}</button>
+    </form>
+    {#else if card.canMove && t.status.name == 'DOING'}
+    <form method="post" action="/tasks/{t.id}/step" data-task-step>
+      <input type="hidden" name="to" value="DONE">
+      <button class="btn ok big">🎉 {msg:task_finish}</button>
+    </form>
+    {/if}
+  </div>
+  {/if}
 
   <div class="actions wrap">
     {#if card.canApprove}

@@ -38,6 +38,8 @@
       </div>
     </label>
 
+    {#if kind == 'chore'}{#durationPick value=item.duration durations=durations /}{/if}
+
     <label class="check"><input type="checkbox" name="active" value="true"{#if item.active} checked{/if}> {msg:catalog_active}</label>
 
     <div class="actions">

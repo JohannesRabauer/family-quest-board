@@ -12,6 +12,7 @@
     <div class="tile-emoji">{c.emoji ?: '🧩'}</div>
     <h2>{c.title}</h2>
     <p class="chip gold">⭐ {c.points}</p>
+    {#if c.durationMinutes}<p class="chip">⏱️ {c.durationMinutes} {msg:minutes_short}</p>{/if}
     {#if !c.active}<p class="chip">🙈 {msg:catalog_hidden}</p>
     {#else}
     <form method="post" action="/chores/{c.id}/pick"><button class="btn primary">🙋 {msg:chores_pick}</button></form>

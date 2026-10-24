@@ -148,6 +148,14 @@
     update();
   }
 
+  // Own task length: typing minutes selects the "✍️" option.
+  document.querySelectorAll('[data-duration-pick]').forEach((pick) => {
+    const radio = pick.querySelector('[data-custom-radio]');
+    const input = pick.querySelector('[data-custom-duration]');
+    input.addEventListener('input', () => { radio.value = input.value.trim(); radio.checked = true; });
+    input.addEventListener('focus', () => { radio.checked = true; });
+  });
+
   // Theme buttons on the settings page.
   const themeSwitch = document.querySelector('[data-theme-switch]');
   if (themeSwitch) {

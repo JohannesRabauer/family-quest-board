@@ -8,6 +8,7 @@ The full specification is in [SPEC.md](SPEC.md).
 
 - **Daily boards** per person with To do / Doing / Done, drag and drop (SortableJS) plus a ➜ button for phones, day navigation and a family view.
 - **Tasks** for anyone from anyone: one-off, dated, or backlog ("someday"); emoji, time, notes, comments.
+- **Task length and timer**: an optional length (10/15/30 minutes or any other). "Start now" on the task page starts a countdown that kids see on the task and on the card; "I'm done!" finishes it, both with animations.
 - **Recurring tasks** (parents): daily, chosen weekdays, weekly, monthly, with an optional time. Instances are generated nightly, on startup and when a board is opened. Unfinished one-off tasks roll over to today and are marked overdue.
 - **Rewards**: points are credited only when a parent approves a finished task. Kids pick extra chores from a catalog and redeem points in the reward shop; a parent confirms each redemption. Every change is a ledger row, so balances are auditable. Parents can give bonuses and penalties.
 - **Streaks** (days in a row with everything done) and confetti.
@@ -53,10 +54,10 @@ Everything is set through environment variables; see [.env.example](.env.example
 
 ## Deploy to the Raspberry Pi
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Short version:
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Short version, for the family's Pi (`ssh pi4`):
 
 ```powershell
-.\scripts\build-arm64.ps1 -PiHost pi@raspberrypi.local
+.\scripts\deploy.ps1
 ```
 
 ## Decisions on the spec's open questions

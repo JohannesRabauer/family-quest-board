@@ -594,4 +594,34 @@ public interface AppMessages {
 
     @Message
     String chores_intro_parent();
+
+    @Message
+    String field_duration();
+
+    @Message
+    String field_duration_hint();
+
+    @Message
+    String duration_none();
+
+    @Message
+    String minutes_short();
+
+    @Message
+    String task_start();
+
+    @Message
+    String task_finish();
+
+    @Message
+    String task_started_toast();
+
+    @Message
+    String timer_left();
+
+    @Message
+    String timer_up();
+
+    @Message
+    String timer_of();
 }

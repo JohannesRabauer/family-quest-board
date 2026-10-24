@@ -83,7 +83,13 @@ docker compose start app
 
 ## Updating
 
-Run the build script again; Flyway migrates the database on start.
+On the family's Pi (`ssh pi4`, stack in `/home/johannes/family-quest-board`) every update goes through:
+
+```powershell
+.\scripts\deploy.ps1
+```
+
+It runs the tests, builds the image, copies it over, stops the app, saves the database to `backups/predeploy/` (last 5 kept), starts the new version and waits for the healthcheck. Flyway migrates the database on start. For another Pi, pass `-PiHost` and `-Target`.
 
 ## Windows notes
 

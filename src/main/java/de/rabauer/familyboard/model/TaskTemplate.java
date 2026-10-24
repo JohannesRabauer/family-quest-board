@@ -44,6 +44,7 @@ public class TaskTemplate extends PanacheEntityBase {
 
     public Integer dayOfMonth;
     public LocalTime timeOfDay;
+    public Integer durationMinutes;
     public LocalDate startDate;
     public LocalDate endDate;
     public String emoji;

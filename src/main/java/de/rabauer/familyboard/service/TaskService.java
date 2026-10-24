@@ -51,6 +51,7 @@ public class TaskService {
         task.date = form.parsedDate();
         task.originalDate = task.date;
         task.timeOfDay = form.parsedTime();
+        task.durationMinutes = form.cleanDuration();
         task.points = pointsFor(form, me);
         task.emoji = form.cleanEmoji();
         task.status = TaskStatus.TODO;
@@ -70,6 +71,7 @@ public class TaskService {
         template.points = pointsFor(form, me);
         template.rule = rule;
         template.timeOfDay = form.parsedTime();
+        template.durationMinutes = form.cleanDuration();
         template.emoji = form.cleanEmoji();
         LocalDate start = form.parsedDate();
         template.startDate = start == null || start.isBefore(time.today()) ? time.today() : start;
@@ -115,6 +117,7 @@ public class TaskService {
         task.assignee = assignee;
         task.date = newDate;
         task.timeOfDay = form.parsedTime();
+        task.durationMinutes = form.cleanDuration();
         task.emoji = form.cleanEmoji();
         if (me.isParent() && task.status != TaskStatus.APPROVED) {
             task.points = pointsFor(form, me);
@@ -166,11 +169,35 @@ public class TaskService {
         return task;
     }
 
+    /**
+     * From the task's detail page: "start now" (To do to Doing) or "finished" (Doing to Done).
+     * A repeated click is ignored, so a double tap cannot skip a column.
+     */
+    @Transactional
+    public Task step(long id, TaskStatus target, AppUser me) {
+        Task task = find(id);
+        Permissions.require(Permissions.canMove(me, task));
+        boolean allowed = (target == TaskStatus.DOING && task.status == TaskStatus.TODO)
+                || (target == TaskStatus.DONE && task.status == TaskStatus.DOING);
+        if (allowed) {
+            setStatus(task, target);
+            task.sortOrder = Integer.MAX_VALUE / 2;
+        } else if (task.status != target) {
+            throw new BusinessException("error_invalid_status");
+        }
+        return task;
+    }
+
     private void setStatus(Task task, TaskStatus status) {
         if (status == TaskStatus.DONE && task.status != TaskStatus.DONE) {
             task.completedAt = time.instant();
         } else if (status != TaskStatus.DONE) {
             task.completedAt = null;
+        }
+        if (status == TaskStatus.DOING && task.status != TaskStatus.DOING) {
+            task.startedAt = time.instant();
+        } else if (status == TaskStatus.TODO) {
+            task.startedAt = null;
         }
         task.status = status;
     }
@@ -192,6 +219,7 @@ public class TaskService {
         Permissions.require(Permissions.canApprove(parent, task));
         task.status = TaskStatus.DOING;
         task.completedAt = null;
+        task.startedAt = time.instant();
         return task;
     }
 
@@ -217,6 +245,7 @@ public class TaskService {
         task.title = chore.title;
         task.emoji = chore.emoji;
         task.points = chore.points;
+        task.durationMinutes = chore.durationMinutes;
         task.assignee = me;
         task.creator = me;
         task.date = time.today();

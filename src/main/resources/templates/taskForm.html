@@ -35,6 +35,8 @@
       </label>
     </div>
 
+    {#durationPick value=duration durations=durations /}
+
     {#if me.isParent}
     <label>{msg:field_points}
       <input type="number" name="points" min="0" max="1000" value="{#if task}{task.points}{#else}5{/if}">

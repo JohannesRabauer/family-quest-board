@@ -10,6 +10,7 @@ import de.rabauer.familyboard.model.PointEntry;
 import de.rabauer.familyboard.model.Reward;
 import de.rabauer.familyboard.security.Roles;
 import de.rabauer.familyboard.service.BusinessException;
+import de.rabauer.familyboard.service.TaskForm;
 import io.quarkus.qute.Template;
 import io.quarkus.qute.TemplateInstance;
 import jakarta.annotation.security.RolesAllowed;
@@ -26,12 +27,12 @@ import jakarta.ws.rs.core.Response;
 public class CatalogResource {
 
     /** One catalog entry as the form sees it; {@code id} is null for a new one. */
-    public record Item(Long id, String title, String emoji, int value, boolean active) {
+    public record Item(Long id, String title, String emoji, int value, boolean active, Integer duration) {
     }
 
     static final List<String> EMOJIS = List.of(
             "🐕", "🐈", "🍳", "🍽️", "🧽", "🧹", "🧺", "🛏️", "🗑️", "🌱", "🚗", "🛒",
-            "📚", "✏️", "🎹", "🎸", "⚽", "🚲", "🧩", "🎨", "🦷", "🛁", "👕", "🧸",
+            "📚", "✏️", "⌨️", "🎹", "🎸", "⚽", "🚲", "🧩", "🎨", "🦷", "🛁", "👕", "🧸",
             "📺", "🎮", "📱", "🎲", "🍦", "🍕", "🍫", "🍿", "🎬", "🏊", "🎢", "🛝",
             "⛺", "🎁", "💶", "⭐", "🏆", "❤️");
 
@@ -44,26 +45,27 @@ public class CatalogResource {
     @GET
     @Path("chores/new")
     public TemplateInstance newChore() {
-        return form("chore", new Item(null, "", "🧩", 10, true));
+        return form("chore", new Item(null, "", "🧩", 10, true, null));
     }
 
     @GET
     @Path("chores/{id}/edit")
     public TemplateInstance editChore(@RestPath long id) {
         Chore chore = chore(id);
-        return form("chore", new Item(chore.id, chore.title, chore.emoji, chore.points, chore.active));
+        return form("chore", new Item(chore.id, chore.title, chore.emoji, chore.points, chore.active, chore.durationMinutes));
     }
 
     @POST
     @Path("chores/save")
     @Transactional
     public Response saveChore(@RestForm Long id, @RestForm String title, @RestForm String emoji,
-            @RestForm int value, @RestForm boolean active) {
+            @RestForm int value, @RestForm boolean active, @RestForm Integer duration) {
         Chore chore = id == null ? new Chore() : chore(id);
         chore.title = title(title);
         chore.emoji = emoji(emoji);
         chore.points = Math.max(0, Math.min(value, 1000));
         chore.active = active;
+        chore.durationMinutes = TaskForm.cleanDuration(duration);
         chore.persist();
         return Views.redirect("/chores?saved=" + chore.id);
     }
@@ -79,14 +81,14 @@ public class CatalogResource {
     @GET
     @Path("shop/new")
     public TemplateInstance newReward() {
-        return form("reward", new Item(null, "", "🎁", 20, true));
+        return form("reward", new Item(null, "", "🎁", 20, true, null));
     }
 
     @GET
     @Path("shop/{id}/edit")
     public TemplateInstance editReward(@RestPath long id) {
         Reward reward = reward(id);
-        return form("reward", new Item(reward.id, reward.title, reward.emoji, reward.cost, reward.active));
+        return form("reward", new Item(reward.id, reward.title, reward.emoji, reward.cost, reward.active, null));
     }
 
     @POST
@@ -122,6 +124,7 @@ public class CatalogResource {
                 .data("kind", kind)
                 .data("item", item)
                 .data("emojis", EMOJIS)
+                .data("durations", TaskResource.DURATIONS)
                 .data("customEmoji", item.emoji() != null && !EMOJIS.contains(item.emoji()));
     }
 

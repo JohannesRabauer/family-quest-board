@@ -1,4 +1,4 @@
-<article class="card{#if card.task.status.name == 'APPROVED'} approved{/if}{#if !card.canMove} locked{/if}{#if card.task.isOverdue} overdue{/if}" data-id="{card.task.id}" data-status="{card.task.status.name}"{#if card.task.timeOfDay} data-time="{card.task.timeOfDay.hm}"{/if} data-title="{card.task.title}" data-points="{card.task.points}" style="--accent:{card.task.assignee.color}">
+<article class="card{#if card.task.status.name == 'APPROVED'} approved{/if}{#if !card.canMove} locked{/if}{#if card.task.isOverdue} overdue{/if}" data-id="{card.task.id}" data-status="{card.task.status.name}"{#if card.task.timeOfDay} data-time="{card.task.timeOfDay.hm}"{/if} data-title="{card.task.title}" data-points="{card.task.points}"{#if card.task.hasDuration} data-duration="{card.task.durationMinutes}"{/if} style="--accent:{card.task.assignee.color}">
   <div class="card-head">
     <span class="emoji" aria-hidden="true">{card.task.emoji ?: '📌'}</span>
     <a class="title" href="/tasks/{card.task.id}">{card.task.title}</a>
@@ -6,6 +6,8 @@
   </div>
   <div class="card-meta">
     {#if card.task.timeOfDay}<span class="chip">⏰ {card.task.timeOfDay.hm}</span>{/if}
+    {#if card.remainingSeconds != null}<span class="chip timer-chip" data-timer data-remaining="{card.remainingSeconds}" data-total="{card.task.durationSeconds}">⏳ <b data-timer-text></b></span>
+    {#else if card.task.hasDuration && card.task.status.isOpen}<span class="chip duration-chip">⏱️ {card.task.durationMinutes} {msg:minutes_short}</span>{/if}
     {#if card.task.points > 0}<span class="chip gold">⭐ {card.task.points}</span>{/if}
     {#if card.task.isRecurring}<span class="chip" title="{msg:task_recurring}">🔁</span>{/if}
     {#if card.task.isOverdue}<span class="chip warn">{msg:task_overdue}</span>{/if}

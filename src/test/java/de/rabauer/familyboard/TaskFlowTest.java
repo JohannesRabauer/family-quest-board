@@ -80,6 +80,33 @@ class TaskFlowTest {
     }
 
     @Test
+    void taskWithLengthCountsDownFromStartToFinish() {
+        String title = "Guitar " + UUID.randomUUID();
+        as(PARENT).formParam("title", title).formParam("assigneeId", userId(KID)).formParam("duration", 15)
+                .formParam("date", java.time.LocalDate.now(java.time.ZoneId.of("Europe/Berlin")).toString())
+                .post("/tasks").then().statusCode(303);
+        Task task = findTask(title);
+        assertEquals(Integer.valueOf(15), task.durationMinutes);
+        as(KID).get("/tasks/" + task.id).then().statusCode(200)
+                .body(containsString("data-task-step")).body(containsString("15:00"));
+
+        // "Start now" starts the timer; a second tap does not skip to Done.
+        as(KID).header("Accept", "application/json").formParam("to", "DOING").post("/tasks/" + task.id + "/step").then()
+                .statusCode(200).body("status", equalTo("DOING")).body("remainingSeconds", org.hamcrest.Matchers.greaterThan(890));
+        as(KID).header("Accept", "application/json").formParam("to", "DOING").post("/tasks/" + task.id + "/step").then()
+                .statusCode(200).body("status", equalTo("DOING"));
+        assertNotNull(findTask(title).startedAt);
+        as(KID).get("/tasks/" + task.id).then().statusCode(200).body(containsString("data-remaining="));
+
+        // Without JavaScript the form post redirects back to the task.
+        as(KID).formParam("to", "DONE").post("/tasks/" + task.id + "/step").then()
+                .statusCode(303);
+        assertEquals(TaskStatus.DONE, findTask(title).status);
+        as(KID).header("Accept", "application/json").formParam("to", "DOING").post("/tasks/" + task.id + "/step").then()
+                .statusCode(422);
+    }
+
+    @Test
     void kidsCannotMoveSomeoneElsesTasks() {
         String title = "Not yours " + UUID.randomUUID();
         as(PARENT).formParam("title", title).formParam("assigneeId", userId(KID2))

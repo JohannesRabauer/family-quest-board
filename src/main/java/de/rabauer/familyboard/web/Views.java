@@ -54,6 +54,11 @@ public class Views {
         return current.get();
     }
 
+    public boolean wantsJson() {
+        String accept = headers.getHeaderString(HttpHeaders.ACCEPT);
+        return accept != null && accept.contains("application/json");
+    }
+
     public boolean isHtmx() {
         return headers.getHeaderString("HX-Request") != null;
     }

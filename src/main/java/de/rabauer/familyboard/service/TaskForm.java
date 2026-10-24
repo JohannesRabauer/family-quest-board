@@ -29,6 +29,10 @@ public class TaskForm {
     @RestForm
     public String time;
 
+    /** Optional length in minutes; empty or 0 means none. */
+    @RestForm
+    public Integer duration;
+
     @RestForm
     public Integer points;
 
@@ -82,6 +86,18 @@ public class TaskForm {
         } catch (DateTimeParseException e) {
             throw new BusinessException("error_invalid_time");
         }
+    }
+
+    public Integer cleanDuration() {
+        return cleanDuration(duration);
+    }
+
+    /** Minutes between 1 and 600, or {@code null} for "no length". */
+    public static Integer cleanDuration(Integer minutes) {
+        if (minutes == null || minutes <= 0) {
+            return null;
+        }
+        return Math.min(minutes, 600);
     }
 
     public RecurrenceRule rule() {
