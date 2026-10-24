@@ -6,6 +6,8 @@ import java.util.List;
 import org.jboss.resteasy.reactive.RestQuery;
 
 import de.rabauer.familyboard.model.AppUser;
+import de.rabauer.familyboard.model.TaskStatus;
+import de.rabauer.familyboard.model.Task;
 import de.rabauer.familyboard.security.Roles;
 import de.rabauer.familyboard.service.DayService;
 import de.rabauer.familyboard.service.PointsService;
@@ -21,7 +23,8 @@ import jakarta.ws.rs.core.Response;
 @RolesAllowed({Roles.PARENT, Roles.CHILD})
 public class BoardResource {
 
-    public record FamilyMember(BoardService.Board board, int balance) {
+    /** One member on the family page; {@code waiting} = finished tasks a parent still has to approve. */
+    public record FamilyMember(BoardService.Board board, int balance, long waiting) {
     }
 
     @Inject
@@ -60,7 +63,8 @@ public class BoardResource {
                 .data("date", day)
                 .data("prev", day.minusDays(1))
                 .data("next", day.plusDays(1))
-                .data("mine", owner.id.equals(me.id));
+                .data("mine", owner.id.equals(me.id))
+                .data("members", AppUser.listActive());
     }
 
     @GET
@@ -70,7 +74,8 @@ public class BoardResource {
         LocalDate day = views.dateOrToday(date);
         days.ensure(day);
         List<FamilyMember> members = AppUser.listActive().stream()
-                .map(user -> new FamilyMember(boards.board(me, user, day), points.available(user)))
+                .map(user -> new FamilyMember(boards.board(me, user, day), points.available(user),
+                        user.isChild() ? Task.count("assignee = ?1 and status = ?2", user, TaskStatus.DONE) : 0))
                 .toList();
         return views.page(family, "family")
                 .data("members", members)

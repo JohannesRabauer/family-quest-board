@@ -1,4 +1,4 @@
-// Daily board: drag and drop between columns, the "next column" button and in-page reminders.
+// Daily board: drag and drop between columns, the forward/back buttons on each card and in-page reminders.
 (function () {
   'use strict';
 
@@ -41,10 +41,40 @@
     (open ? navigator.setAppBadge(open) : navigator.clearAppBadge()).catch(() => {});
   }
 
+  // The buttons a card shows depend on its column: To do → "go", Doing → "back" + "done", Done → "back".
+  function renderSteps(card) {
+    const steps = card.querySelector('[data-card-steps]');
+    if (!steps) { return; }
+    const msg = document.querySelector('.board')?.dataset || {};
+    const id = card.dataset.id;
+    const status = card.dataset.status;
+    const button = (cls, attr, html, label) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'step ' + cls;
+      b.setAttribute(attr, id);
+      b.innerHTML = html;
+      if (label) { b.setAttribute('aria-label', label); b.title = label; }
+      return b;
+    };
+    const back = (label) => {
+      const b = button('back', 'data-back', '↩ <span></span>', label);
+      b.querySelector('span').textContent = msg.msgBack || '';
+      return b;
+    };
+    const parts = [];
+    if (status === 'DOING') { parts.push(back(msg.msgBackTodo)); }
+    // Parents approving a finished task use "send back" in its approval buttons instead.
+    if (status === 'DONE' && !card.querySelector('.card-actions')) { parts.push(back(msg.msgBackDoing)); }
+    if (status === 'TODO') { parts.push(button('advance go', 'data-advance', '', null)); parts[parts.length - 1].textContent = msg.msgGo || '🚀'; }
+    if (status === 'DOING') { parts.push(button('advance finish', 'data-advance', '', null)); parts[parts.length - 1].textContent = msg.msgFinish || '🎉'; }
+    steps.replaceChildren(...parts);
+  }
+
   function finished(card, result) {
     card.dataset.status = result.status;
+    renderSteps(card);
     if (result.status === 'DONE') {
-      card.querySelector('.advance')?.remove();
       card.querySelector('.duration-chip')?.remove();
       card.classList.remove('celebrate');
       void card.offsetWidth; // restart the animation
@@ -83,7 +113,8 @@
     new Sortable(list, {
       group: 'board',
       animation: 160,
-      filter: '.locked, a, button',
+      // The whole card can be grabbed, its title included; only the buttons are left for tapping.
+      filter: '.locked, button',
       preventOnFilter: false,
       draggable: '.card:not(.locked)',
       delay: 120,
@@ -101,18 +132,21 @@
     });
   });
 
-  // The ➜ button moves a card one column to the right.
+  // The buttons on a card move it one column forward or back, without dragging.
   document.addEventListener('click', (e) => {
-    const button = e.target.closest('[data-advance]');
+    const button = e.target.closest('[data-advance], [data-back]');
     if (!button) { return; }
     const card = button.closest('.card');
-    button.disabled = true;
-    post('/tasks/' + button.dataset.advance + '/advance')
+    const forward = button.hasAttribute('data-advance');
+    card.querySelectorAll('.step').forEach((b) => { b.disabled = true; });
+    post('/tasks/' + card.dataset.id + (forward ? '/advance' : '/back'))
       .then((result) => {
-        const next = document.querySelector('.card-list[data-status="' + result.status + '"]');
-        if (next) { next.appendChild(card); }
-        button.disabled = false;
+        const target = document.querySelector('.card-list[data-status="' + result.status + '"]');
+        if (target) {
+          if (forward) { target.appendChild(card); } else { target.prepend(card); }
+        }
         finished(card, result);
+        card.scrollIntoView({ block: 'nearest', behavior: window.fqb.calm() ? 'auto' : 'smooth' });
       })
       .catch(failed);
   });

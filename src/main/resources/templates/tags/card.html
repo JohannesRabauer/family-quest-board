@@ -2,8 +2,7 @@
   {#if card.photos.coverId}<img class="card-cover" src="/photos/{card.photos.coverId}/thumb" alt="" loading="lazy" decoding="async" draggable="false">{/if}
   <div class="card-head">
     <span class="emoji" aria-hidden="true">{card.task.emoji ?: '📌'}</span>
-    <a class="title" href="/tasks/{card.task.id}">{card.task.title}</a>
-    {#if card.canMove && card.task.status.isOpen}<button type="button" class="advance" data-advance="{card.task.id}" title="{msg:task_advance}" aria-label="{msg:task_advance}">➜</button>{/if}
+    <a class="title" href="/tasks/{card.task.id}" draggable="false">{card.task.title}</a>
   </div>
   <div class="card-meta">
     {#if card.task.timeOfDay}<span class="chip">⏰ {card.task.timeOfDay.hm}</span>{/if}
@@ -17,6 +16,14 @@
     {#if card.photos.count > 0}<span class="chip">📷 {card.photos.count}</span>{/if}
     {#if card.task.status.name == 'APPROVED'}<span class="chip ok">✅ {msg:task_approved}</span>{#else if card.task.isAwaitingApproval}<span class="chip wait">⏳ {msg:task_waiting}</span>{/if}
   </div>
+  {#if card.canMove}
+  <div class="card-steps" data-card-steps>
+    {#if card.task.status.name == 'DOING'}<button type="button" class="step back" data-back="{card.task.id}" aria-label="{msg:card_back_todo}" title="{msg:card_back_todo}">↩ <span>{msg:card_back}</span></button>
+    {#else if card.task.status.name == 'DONE' && !card.canApprove}<button type="button" class="step back" data-back="{card.task.id}" aria-label="{msg:card_back_doing}" title="{msg:card_back_doing}">↩ <span>{msg:card_back}</span></button>{/if}
+    {#if card.task.status.name == 'TODO'}<button type="button" class="step advance go" data-advance="{card.task.id}">🚀 {msg:card_go}</button>
+    {#else if card.task.status.name == 'DOING'}<button type="button" class="step advance finish" data-advance="{card.task.id}">🎉 {msg:card_finish}</button>{/if}
+  </div>
+  {/if}
   {#if card.canApprove}
   <div class="card-actions">
     <form method="post" action="/tasks/{card.task.id}/approve"><button class="btn small ok">👍 {msg:approve}</button></form>

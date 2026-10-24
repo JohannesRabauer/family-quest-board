@@ -179,6 +179,8 @@
         const calm = window.fqb.calm();
         if (!to) {
           refreshPanel(); // the timer's own buttons
+        } else if (form.hasAttribute('data-back')) {
+          refreshPanel('wiggle');
         } else if (to === 'DOING') {
           launch(button);
           window.fqb.toast(form.dataset.msg || '🚀', 'gold');

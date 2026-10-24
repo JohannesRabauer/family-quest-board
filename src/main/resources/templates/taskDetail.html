@@ -50,6 +50,12 @@
     <button class="btn ok big">🎉 {msg:task_finish}</button>
   </form>
   {/if}
+  {#if card.canMove && (t.status.name == 'DOING' || t.status.name == 'DONE')}
+  <form class="quest-step" method="post" action="/tasks/{t.id}/step" data-task-step data-back>
+    <input type="hidden" name="to" value="{#if t.status.name == 'DOING'}TODO{#else}DOING{/if}">
+    <button class="btn ghost">↩ {#if t.status.name == 'DOING'}{msg:task_back_todo}{#else}{msg:task_back_doing}{/if}</button>
+  </form>
+  {/if}
 
   <div class="actions wrap">
     {#if card.canApprove}

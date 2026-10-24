@@ -177,8 +177,21 @@ public class TaskService {
         return task;
     }
 
+    /** One step to the left: Done, Doing, To do (e.g. "not finished after all"). */
+    @Transactional
+    public Task back(long id, AppUser me) {
+        Task task = find(id);
+        Permissions.require(Permissions.canMove(me, task));
+        if (task.status == TaskStatus.TODO) {
+            return task;
+        }
+        setStatus(task, task.status == TaskStatus.DONE ? TaskStatus.DOING : TaskStatus.TODO);
+        task.sortOrder = Integer.MAX_VALUE / 2;
+        return task;
+    }
+
     /**
-     * From the task's detail page: "start now" (To do to Doing) or "finished" (Doing to Done).
+     * From the task's detail page: one column forward ("start now", "finished") or back.
      * A repeated click is ignored, so a double tap cannot skip a column.
      */
     @Transactional
@@ -186,7 +199,9 @@ public class TaskService {
         Task task = find(id);
         Permissions.require(Permissions.canMove(me, task));
         boolean allowed = (target == TaskStatus.DOING && task.status == TaskStatus.TODO)
-                || (target == TaskStatus.DONE && task.status == TaskStatus.DOING);
+                || (target == TaskStatus.DONE && task.status == TaskStatus.DOING)
+                || (target == TaskStatus.TODO && task.status == TaskStatus.DOING)
+                || (target == TaskStatus.DOING && task.status == TaskStatus.DONE);
         if (allowed) {
             setStatus(task, target);
             task.sortOrder = Integer.MAX_VALUE / 2;

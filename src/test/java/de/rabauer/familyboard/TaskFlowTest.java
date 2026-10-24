@@ -126,8 +126,11 @@ class TaskFlowTest {
                 .statusCode(303);
         assertEquals(TaskStatus.DONE, findTask(title).status);
         assertNotNull(findTask(title).startedAt, "the timer keeps running");
-        as(KID).header("Accept", "application/json").formParam("to", "DOING").post("/tasks/" + task.id + "/step").then()
+        // "Not finished after all": one step back, but never two at once.
+        as(KID).header("Accept", "application/json").formParam("to", "TODO").post("/tasks/" + task.id + "/step").then()
                 .statusCode(422);
+        as(KID).header("Accept", "application/json").formParam("to", "DOING").post("/tasks/" + task.id + "/step").then()
+                .statusCode(200).body("status", equalTo("DOING"));
         as(KID).header("Accept", "application/json").post("/tasks/" + task.id + "/timer/nonsense").then().statusCode(422);
     }
 

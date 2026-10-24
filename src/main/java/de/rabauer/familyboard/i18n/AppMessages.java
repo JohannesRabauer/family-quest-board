@@ -693,4 +693,34 @@ public interface AppMessages {
 
     @Message
     String error_too_many_photos();
+
+    @Message
+    String card_go();
+
+    @Message
+    String card_finish();
+
+    @Message
+    String card_back();
+
+    @Message
+    String card_back_todo();
+
+    @Message
+    String card_back_doing();
+
+    @Message
+    String task_back_todo();
+
+    @Message
+    String task_back_doing();
+
+    @Message
+    String board_switch();
+
+    @Message
+    String family_new_task(String name);
+
+    @Message
+    String family_waiting(long count);
 }

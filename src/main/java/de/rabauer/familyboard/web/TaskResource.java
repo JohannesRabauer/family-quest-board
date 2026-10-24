@@ -176,8 +176,16 @@ public class TaskResource {
         return moved(task);
     }
 
+    /** The "back" button on a card: one column to the left. */
+    @POST
+    @Path("{id}/back")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Map<String, Object> back(@RestPath long id) {
+        return moved(tasks.back(id, views.me()));
+    }
+
     /**
-     * The "start now" / "finished" buttons on the detail page. Scripts get JSON and animate,
+     * The "start now" / "finished" / "back" buttons on the detail page. Scripts get JSON and animate,
      * plain form posts are redirected back to the task.
      */
     @POST

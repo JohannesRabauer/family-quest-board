@@ -25,9 +25,14 @@
   {/if}
 </section>
 
+{#if me.isParent}
+<nav class="member-switch" aria-label="{msg:board_switch}">
+  {#for u in members}<a class="member-chip{#if u.id == board.owner.id} active{/if}" href="/board?date={date}&user={u.id}"{#if u.id == board.owner.id} aria-current="page"{/if} style="--accent:{u.color}">{#avatar user=u /}<span>{u.displayName}</span></a>{/for}
+</nav>
+{/if}
 {#if !board.editable}<p class="note">👀 {msg:board_readonly}</p>{/if}
 
-<section class="board" data-date="{date}" data-owner="{board.owner.id}" data-msg-done-title="{msg:anim_all_done_title}" data-msg-done-text="{msg:anim_all_done_text}">
+<section class="board" data-date="{date}" data-owner="{board.owner.id}" data-msg-done-title="{msg:anim_all_done_title}" data-msg-done-text="{msg:anim_all_done_text}" data-msg-go="🚀 {msg:card_go}" data-msg-finish="🎉 {msg:card_finish}" data-msg-back="{msg:card_back}" data-msg-back-todo="{msg:card_back_todo}" data-msg-back-doing="{msg:card_back_doing}">
   {#column status='TODO' cls='todo' cards=board.todo board=board /}
   {#column status='DOING' cls='doing' cards=board.doing board=board /}
   {#column status='DONE' cls='done' cards=board.done board=board /}

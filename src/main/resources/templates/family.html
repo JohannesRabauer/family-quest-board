@@ -15,23 +15,31 @@
 
 <section class="family-grid">
   {#for m in members}
-  <a class="member" href="/board?date={date}&user={m.board.owner.id}" style="--accent:{m.board.owner.color}">
-    <header>
-      {#avatar user=m.board.owner /}
-      <div>
-        <h2>{m.board.owner.displayName}</h2>
-        <span class="muted">{#if m.board.owner.isParent}{msg:role_parent}{#else}⭐ {m.balance}{/if}</span>
-      </div>
-      <span class="big-count">{m.board.done.size}/{m.board.total}</span>
-    </header>
-    <div class="progress"><span style="width:{m.board.percentDone}%"></span></div>
-    <ul class="mini-list">
-      {#for c in m.board.todo}<li class="todo">{c.task.emoji ?: '📌'} {c.task.title}</li>{/for}
-      {#for c in m.board.doing}<li class="doing">{c.task.emoji ?: '📌'} {c.task.title}</li>{/for}
-      {#for c in m.board.done}<li class="done">{c.task.emoji ?: '📌'} {c.task.title}</li>{/for}
-      {#if m.board.total == 0}<li class="muted">{msg:family_free_day}</li>{/if}
-    </ul>
-  </a>
+  <div class="member-wrap">
+    <a class="member" href="/board?date={date}&user={m.board.owner.id}" style="--accent:{m.board.owner.color}">
+      <header>
+        {#avatar user=m.board.owner /}
+        <div>
+          <h2>{m.board.owner.displayName}</h2>
+          <span class="muted">{#if m.board.owner.isParent}{msg:role_parent}{#else}⭐ {m.balance}{/if}</span>
+        </div>
+        <span class="big-count">{m.board.done.size}/{m.board.total}</span>
+      </header>
+      <div class="progress"><span style="width:{m.board.percentDone}%"></span></div>
+      <ul class="mini-list">
+        {#for c in m.board.todo}<li class="todo">{c.task.emoji ?: '📌'} {c.task.title}</li>{/for}
+        {#for c in m.board.doing}<li class="doing">{c.task.emoji ?: '📌'} {c.task.title}</li>{/for}
+        {#for c in m.board.done}<li class="done">{c.task.emoji ?: '📌'} {c.task.title}</li>{/for}
+        {#if m.board.total == 0}<li class="muted">{msg:family_free_day}</li>{/if}
+      </ul>
+    </a>
+    {#if me.isParent}
+    <div class="member-actions">
+      <a class="btn small" href="/tasks/new?date={date}&assignee={m.board.owner.id}">＋ {msg:family_new_task(m.board.owner.displayName)}</a>
+      {#if m.waiting > 0}<a class="chip wait" href="/approvals">⏳ {msg:family_waiting(m.waiting)}</a>{/if}
+    </div>
+    {/if}
+  </div>
   {/for}
 </section>
 {/include}
