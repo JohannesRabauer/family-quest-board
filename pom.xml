@@ -85,6 +85,13 @@
             <artifactId>rest-assured</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Browser tests (src/test/java/.../e2e); downloads Chromium on the first run. -->
+        <dependency>
+            <groupId>com.microsoft.playwright</groupId>
+            <artifactId>playwright</artifactId>
+            <version>1.62.0</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>

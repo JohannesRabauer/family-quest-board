@@ -31,11 +31,13 @@ Requirements: JDK 21 or newer.
 
 Open http://localhost:8080. In dev mode Google is replaced by a fake login at `/dev/login` with a demo family (Mama, Papa, Lena, Max) and demo tasks. The database lives in `./data`. If port 8080 is taken, add `-Dquarkus.http.port=8085`.
 
-Tests:
+Tests (about 3 minutes; the first run downloads a headless Chromium):
 
 ```powershell
 .\mvnw.cmd test
 ```
+
+Besides API and service tests, `src/test/java/.../e2e` drives the whole app in a real browser with Playwright: every page for kids and parents (desktop, and phone in dark mode), creating/editing/deleting tasks, the timer with its alarm and restart, the ➜ button and drag and drop, backlog, recurring tasks, comments, the chore catalog, shop and points, and adding family members.
 
 ## Configuration
 

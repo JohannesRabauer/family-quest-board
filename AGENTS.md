@@ -22,7 +22,8 @@ No pull requests. Commit finished work and push it straight to `main` without as
 
 ## Working on the code
 
-- Local dev: `.\mvnw.cmd quarkus:dev` (fake login at `/dev/login`), tests: `.\mvnw.cmd test`.
+- Local dev: `.\mvnw.cmd quarkus:dev` (fake login at `/dev/login`), tests: `.\mvnw.cmd test` (~3 min, includes the Playwright browser tests in `src/test/java/.../e2e`).
+- New features get a browser test in `e2e` alongside API tests. Base class `BrowserTest`: `open(email)` logs in via the dev header, pages fail on any JavaScript error, confirmation dialogs are accepted (`dismissNextDialog` for "Cancel"), `FORCE` clicks buttons with endless animations, `drag` moves cards. Test data is shared across classes, so use unique titles (`UUID`) and relative point balances.
 - Database changes: add a new Flyway file `src/main/resources/db/migration/V<n>__<name>.sql`; never edit an existing one (the Pi's database has already run them).
 - Reference own CSS/JS in templates as `/css/app.css?v={assetVersion}`: Quarkus caches static files for a day, and the version makes browsers load new ones after a deploy.
 - All UI text goes into both `src/main/resources/messages/msg_de.properties` and `msg_en.properties`; German is the default.
