@@ -6,6 +6,7 @@ import static de.rabauer.familyboard.TestSupport.PARENT;
 import static de.rabauer.familyboard.TestSupport.userId;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.UUID;
 
@@ -174,6 +175,29 @@ class FamilyE2eTest extends BrowserTest {
         Page gone = open(email);
         assertEquals(403, gone.navigate("/board").status());
         assertThat(gone.locator("body")).containsText("Kein Zutritt");
+    }
+
+    @Test
+    void approvalsAreReadableOnAPhone() {
+        String title = "Eine ziemlich lange Aufgabe zum Freigeben " + UUID.randomUUID();
+        de.rabauer.familyboard.TestSupport.as(KID2).formParam("title", title).formParam("duration", 15)
+                .formParam("date", today().toString()).post("/tasks").then().statusCode(303);
+        long id = task(title).id;
+        de.rabauer.familyboard.TestSupport.as(KID2).header("Accept", "application/json").formParam("status", "DONE")
+                .formParam("order", "").post("/tasks/" + id + "/move").then().statusCode(200);
+
+        Page parent = openMobile(PARENT, com.microsoft.playwright.options.ColorScheme.LIGHT);
+        parent.navigate("/approvals");
+        Locator item = parent.locator(".approval-list li", new Page.LocatorOptions().setHasText(title));
+        assertThat(item.locator(".approval-meta")).containsText("15 Min.");
+        // The title gets the full width and the buttons share a row below it, each on one line.
+        assertTrue(item.locator(".approval-title").boundingBox().width > 220, "title is squeezed");
+        for (Locator button : item.locator(".approval-actions .btn").all()) {
+            assertTrue(button.boundingBox().height < 50, "button text wraps: " + button.textContent());
+        }
+        assertEquals(0, ((Number) parent.evaluate("document.documentElement.scrollWidth - innerWidth")).intValue());
+        item.locator("button.ok").click();
+        assertThat(parent.locator(".approval-list li", new Page.LocatorOptions().setHasText(title))).hasCount(0);
     }
 
     int balance(String email) {

@@ -12,12 +12,19 @@
     {#for t in tasks}
     <li style="--accent:{t.assignee.color}">
       {#avatar user=t.assignee /}
-      <div class="grow">
-        <a href="/tasks/{t.id}"><b>{t.emoji ?: '📌'} {t.title}</b></a>
-        <div class="muted">{t.assignee.displayName} · ⭐ {t.points}{#if t.date} · {t.date.shortDate(loc)}{/if}</div>
+      <div class="approval-info">
+        <a class="approval-title" href="/tasks/{t.id}"><span class="emoji">{t.emoji ?: '📌'}</span> {t.title}</a>
+        <div class="approval-meta">
+          <span>{t.assignee.displayName}</span>
+          <span class="chip gold">⭐ {t.points}</span>
+          {#if t.hasDuration}<span class="chip">⏱️ {t.durationMinutes} {msg:minutes_short}</span>{/if}
+          {#if t.date}<span>{t.date.shortDate(loc)}</span>{/if}
+        </div>
       </div>
-      <form method="post" action="/tasks/{t.id}/approve"><button class="btn ok">👍 {msg:approve}</button></form>
-      <form method="post" action="/tasks/{t.id}/reject"><button class="btn ghost">↩ {msg:reject}</button></form>
+      <div class="approval-actions">
+        <form method="post" action="/tasks/{t.id}/approve"><button class="btn ok">👍 {msg:approve}</button></form>
+        <form method="post" action="/tasks/{t.id}/reject"><button class="btn ghost">↩ {msg:reject}</button></form>
+      </div>
     </li>
     {/for}
   </ul>
@@ -30,12 +37,18 @@
     {#for r in redemptions}
     <li style="--accent:{r.user.color}">
       {#avatar user=r.user /}
-      <div class="grow">
-        <b>{r.reward.emoji ?: '🎁'} {r.note}</b>
-        <div class="muted">{r.user.displayName} · ⭐ {r.cost} · {r.createdAt.dateTime(loc)}</div>
+      <div class="approval-info">
+        <span class="approval-title"><span class="emoji">{r.reward.emoji ?: '🎁'}</span> {r.note}</span>
+        <div class="approval-meta">
+          <span>{r.user.displayName}</span>
+          <span class="chip gold">⭐ {r.cost}</span>
+          <span>{r.createdAt.dateTime(loc)}</span>
+        </div>
       </div>
-      <form method="post" action="/approvals/redemptions/{r.id}/confirm"><button class="btn ok">👍 {msg:confirm}</button></form>
-      <form method="post" action="/approvals/redemptions/{r.id}/decline"><button class="btn ghost">✋ {msg:decline}</button></form>
+      <div class="approval-actions">
+        <form method="post" action="/approvals/redemptions/{r.id}/confirm"><button class="btn ok">👍 {msg:confirm}</button></form>
+        <form method="post" action="/approvals/redemptions/{r.id}/decline"><button class="btn ghost">✋ {msg:decline}</button></form>
+      </div>
     </li>
     {/for}
   </ul>
