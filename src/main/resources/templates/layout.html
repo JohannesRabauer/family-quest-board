@@ -8,11 +8,11 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="/css/app.css">
-  <script src="/js/theme.js"></script>
-  <script defer src="/js/htmx.min.js"></script>
-  <script defer src="/js/app.js"></script>
-  <script defer src="/js/timer.js"></script>
+  <link rel="stylesheet" href="/css/app.css?v={assetVersion}">
+  <script src="/js/theme.js?v={assetVersion}"></script>
+  <script defer src="/js/htmx.min.js?v={assetVersion}"></script>
+  <script defer src="/js/app.js?v={assetVersion}"></script>
+  <script defer src="/js/timer.js?v={assetVersion}"></script>
   {#insert head}{/}
 </head>
 <body data-lang="{me.locale}" data-user="{me.id}" data-msg-gained="{msg:anim_points_gained}" data-msg-due="{msg:toast_due}" data-msg-error="{msg:toast_error}" data-msg-timer-up="{msg:timer_up}">

@@ -1,6 +1,6 @@
 {#include layout}
 {#title}{#if kind == 'chore'}{msg:nav_chores}{#else}{msg:nav_shop}{/if}{/title}
-{#head}<script defer src="/js/catalog.js"></script>{/head}
+{#head}<script defer src="/js/catalog.js?v={assetVersion}"></script>{/head}
 
 <section class="panel catalog-form">
   <a class="link" href="{#if kind == 'chore'}/chores{#else}/shop{/if}">‹ {#if kind == 'chore'}{msg:nav_chores}{#else}{msg:nav_shop}{/if}</a>

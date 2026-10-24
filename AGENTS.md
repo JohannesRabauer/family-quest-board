@@ -16,8 +16,13 @@ It runs the tests, builds the `linux/arm64` image with Docker Desktop, copies it
 
 When the user asks to "deploy" or to put changes "on the Pi", run this script after the changes are committed and the tests pass, then report the result (healthy or the log tail).
 
+## Git
+
+No pull requests. Commit finished work and push it straight to `main` without asking first.
+
 ## Working on the code
 
 - Local dev: `.\mvnw.cmd quarkus:dev` (fake login at `/dev/login`), tests: `.\mvnw.cmd test`.
 - Database changes: add a new Flyway file `src/main/resources/db/migration/V<n>__<name>.sql`; never edit an existing one (the Pi's database has already run them).
+- Reference own CSS/JS in templates as `/css/app.css?v={assetVersion}`: Quarkus caches static files for a day, and the version makes browsers load new ones after a deploy.
 - All UI text goes into both `src/main/resources/messages/msg_de.properties` and `msg_en.properties`; German is the default.
