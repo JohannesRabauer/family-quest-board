@@ -4,11 +4,13 @@ import java.util.List;
 
 import org.jboss.resteasy.reactive.RestForm;
 import org.jboss.resteasy.reactive.RestPath;
+import org.jboss.resteasy.reactive.multipart.FileUpload;
 
 import de.rabauer.familyboard.model.Chore;
 import de.rabauer.familyboard.model.PointEntry;
 import de.rabauer.familyboard.model.Reward;
 import de.rabauer.familyboard.security.Roles;
+import de.rabauer.familyboard.service.AttachmentService;
 import de.rabauer.familyboard.service.BusinessException;
 import de.rabauer.familyboard.service.TaskForm;
 import io.quarkus.qute.Template;
@@ -27,7 +29,8 @@ import jakarta.ws.rs.core.Response;
 public class CatalogResource {
 
     /** One catalog entry as the form sees it; {@code id} is null for a new one. */
-    public record Item(Long id, String title, String emoji, int value, boolean active, Integer duration) {
+    public record Item(Long id, String title, String emoji, int value, boolean active, Integer duration, String description,
+            boolean needsPermission, boolean hasPhoto) {
     }
 
     static final List<String> EMOJIS = List.of(
@@ -42,30 +45,47 @@ public class CatalogResource {
     @Inject
     Views views;
 
+    @Inject
+    AttachmentService attachments;
+
     @GET
     @Path("chores/new")
     public TemplateInstance newChore() {
-        return form("chore", new Item(null, "", "🧩", 10, true, null));
+        return form("chore", new Item(null, "", "🧩", 10, true, null, null, false, false));
     }
 
     @GET
     @Path("chores/{id}/edit")
     public TemplateInstance editChore(@RestPath long id) {
         Chore chore = chore(id);
-        return form("chore", new Item(chore.id, chore.title, chore.emoji, chore.points, chore.active, chore.durationMinutes));
+        return form("chore", new Item(chore.id, chore.title, chore.emoji, chore.points, chore.active, chore.durationMinutes, chore.description,
+                chore.needsPermission, chore.photoName != null));
     }
 
     @POST
     @Path("chores/save")
     @Transactional
     public Response saveChore(@RestForm Long id, @RestForm String title, @RestForm String emoji,
-            @RestForm int value, @RestForm boolean active, @RestForm Integer duration) {
+            @RestForm int value, @RestForm boolean active, @RestForm Integer duration, @RestForm String description,
+            @RestForm boolean needsPermission, @RestForm("photo") FileUpload photo, @RestForm boolean removePhoto) {
         Chore chore = id == null ? new Chore() : chore(id);
         chore.title = title(title);
         chore.emoji = emoji(emoji);
         chore.points = Math.max(0, Math.min(value, 1000));
         chore.active = active;
         chore.durationMinutes = TaskForm.cleanDuration(duration);
+        chore.description = TaskForm.blankToNull(description, 2000);
+        chore.needsPermission = needsPermission;
+        if (removePhoto || (photo != null && photo.size() > 0)) {
+            attachments.deleteImage(chore.photoName, chore.photoThumb);
+            chore.photoName = null;
+            chore.photoThumb = null;
+        }
+        if (photo != null && photo.size() > 0) {
+            AttachmentService.StoredImage image = attachments.saveImage(photo);
+            chore.photoName = image.name();
+            chore.photoThumb = image.thumb();
+        }
         chore.persist();
         return Views.redirect("/chores?saved=" + chore.id);
     }
@@ -74,21 +94,23 @@ public class CatalogResource {
     @Path("chores/{id}/delete")
     @Transactional
     public Response deleteChore(@RestPath long id) {
-        chore(id).delete();
+        Chore chore = chore(id);
+        attachments.deleteImage(chore.photoName, chore.photoThumb);
+        chore.delete();
         return Views.redirect("/chores");
     }
 
     @GET
     @Path("shop/new")
     public TemplateInstance newReward() {
-        return form("reward", new Item(null, "", "🎁", 20, true, null));
+        return form("reward", new Item(null, "", "🎁", 20, true, null, null, false, false));
     }
 
     @GET
     @Path("shop/{id}/edit")
     public TemplateInstance editReward(@RestPath long id) {
         Reward reward = reward(id);
-        return form("reward", new Item(reward.id, reward.title, reward.emoji, reward.cost, reward.active, null));
+        return form("reward", new Item(reward.id, reward.title, reward.emoji, reward.cost, reward.active, null, null, false, false));
     }
 
     @POST

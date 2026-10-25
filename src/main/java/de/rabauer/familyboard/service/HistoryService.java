@@ -41,10 +41,11 @@ public class HistoryService {
 
     /** What a task looked like before an edit, to tell which fields changed. */
     public record Snapshot(String title, String description, Long assigneeId, Object date, Object time, Integer duration,
-            int points, String emoji) {
+            int points, String emoji, boolean primary) {
 
         public static Snapshot of(Task t) {
-            return new Snapshot(t.title, t.description, t.assignee.id, t.date, t.timeOfDay, t.durationMinutes, t.points, t.emoji);
+            return new Snapshot(t.title, t.description, t.assignee.id, t.date, t.timeOfDay, t.durationMinutes, t.points, t.emoji,
+                    t.primary);
         }
 
         /** Names of the fields that differ, as used by the history's texts. */
@@ -73,6 +74,9 @@ public class HistoryService {
             }
             if (!Objects.equals(emoji, after.emoji)) {
                 fields.add("emoji");
+            }
+            if (primary != after.primary) {
+                fields.add("primary");
             }
             return fields;
         }

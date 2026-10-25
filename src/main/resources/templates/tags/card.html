@@ -11,6 +11,7 @@
     {#else if card.task.hasDuration && card.task.status.isOpen}<span class="chip duration-chip">⏱️ {card.task.durationMinutes} {msg:minutes_short}</span>{/if}
     {#if card.task.points > 0}<span class="chip gold">⭐ {card.task.points}</span>{/if}
     {#if card.task.isRecurring}<span class="chip" title="{msg:task_recurring}">🔁</span>{/if}
+    {#if card.task.isExtra}<span class="chip extra">✨ {msg:task_extra}</span>{#else if !card.task.primary && card.task.creator.isParent}<span class="chip">{msg:task_not_primary}</span>{/if}
     {#if card.task.isOverdue}<span class="chip warn">{msg:task_overdue}</span>{/if}
     {#if card.comments > 0}<span class="chip">💬 {card.comments}</span>{/if}
     {#if card.photos.count > 0}<span class="chip">📷 {card.photos.count}</span>{/if}

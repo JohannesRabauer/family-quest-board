@@ -59,6 +59,17 @@ public class Task extends PanacheEntityBase {
 
     public int points;
 
+    /**
+     * A duty ("Pflicht"): extras unlock only when all of the day's duties are approved. Tasks
+     * from parents are duties unless they untick it; kids' own tasks and extras never are.
+     */
+    @Column(name = "is_primary")
+    public boolean primary;
+
+    /** The extra from the catalog this task was picked from; {@code null} for normal tasks. */
+    @ManyToOne
+    public Chore chore;
+
     @Enumerated(EnumType.STRING)
     public TaskStatus status = TaskStatus.TODO;
 
@@ -110,6 +121,10 @@ public class Task extends PanacheEntityBase {
 
     public static List<Task> listTimersToAnnounce() {
         return list("durationMinutes > 0 and startedAt is not null and timerNotified = false");
+    }
+
+    public boolean isExtra() {
+        return chore != null;
     }
 
     public boolean isRecurring() {

@@ -61,6 +61,7 @@ public class TaskService {
         task.timeOfDay = form.parsedTime();
         task.durationMinutes = form.cleanDuration();
         task.points = pointsFor(form, me);
+        task.primary = form.primaryFor(me.isParent());
         task.emoji = form.cleanEmoji();
         task.status = TaskStatus.TODO;
         task.sortOrder = nextSortOrder(assignee, task.date);
@@ -108,9 +109,11 @@ public class TaskService {
             task.description = template.description;
             task.assignee = assignee;
             task.points = template.points;
+            task.primary = template.primary;
             task.emoji = template.emoji;
             task.timeOfDay = template.timeOfDay;
             task.durationMinutes = template.durationMinutes;
+            task.primary = template.primary;
             task.notified = isPastDue(task);
             List<String> changes = before.changes(HistoryService.Snapshot.of(task));
             if (!changes.isEmpty()) {
@@ -126,6 +129,7 @@ public class TaskService {
         template.description = form.cleanDescription();
         template.assignee = assignee;
         template.points = pointsFor(form, me);
+        template.primary = form.primaryFor(me.isParent());
         template.rule = rule;
         template.timeOfDay = form.parsedTime();
         template.durationMinutes = form.cleanDuration();
@@ -189,6 +193,9 @@ public class TaskService {
         task.emoji = form.cleanEmoji();
         if (me.isParent() && task.status != TaskStatus.APPROVED) {
             task.points = pointsFor(form, me);
+        }
+        if (me.isParent() && !task.isExtra()) {
+            task.primary = form.primaryFor(true);
         }
         task.notified = isPastDue(task);
         List<String> changes = before.changes(HistoryService.Snapshot.of(task));
@@ -380,26 +387,29 @@ public class TaskService {
         return task;
     }
 
-    @Transactional
-    public Task pickChore(long choreId, AppUser me) {
-        Chore chore = Chore.findById(choreId);
-        if (chore == null || !chore.active) {
-            throw new BusinessException("error_not_found");
-        }
+    /**
+     * Puts an extra from the catalog on the kid's board for today, with its description ("so sieht
+     * fertig aus") and points. Never a duty. Checks happen in {@link ExtraService}.
+     */
+    public Task createFromChore(Chore chore, AppUser kid, AppUser actor) {
         Task task = new Task();
+        task.chore = chore;
         task.title = chore.title;
         task.emoji = chore.emoji;
+        task.description = chore.description;
         task.points = chore.points;
         task.durationMinutes = chore.durationMinutes;
-        task.assignee = me;
-        task.creator = me;
+        task.primary = false;
+        task.assignee = kid;
+        task.creator = actor;
         task.date = time.today();
         task.originalDate = task.date;
         task.status = TaskStatus.TODO;
-        task.sortOrder = nextSortOrder(me, task.date);
+        task.sortOrder = nextSortOrder(kid, task.date);
         task.createdAt = time.instant();
+        task.notified = true;
         task.persist();
-        history.record(task, me, TaskEvent.Type.CREATED, "chore");
+        history.record(task, actor, TaskEvent.Type.CREATED, "chore");
         return task;
     }
 

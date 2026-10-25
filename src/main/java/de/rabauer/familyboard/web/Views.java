@@ -39,7 +39,8 @@ public class Views {
 
     public TemplateInstance page(Template template, String nav) {
         AppUser me = current.get();
-        long approvals = me.isParent() ? Task.listAwaitingApproval().size() + PointEntry.listPendingRedemptions().size() : 0;
+        long approvals = me.isParent() ? Task.listAwaitingApproval().size() + PointEntry.listPendingRedemptions().size()
+                + de.rabauer.familyboard.model.ChoreRequest.count() : 0;
         return template.data("me", me)
                 .data("nav", nav)
                 .data("balance", points.available(me))

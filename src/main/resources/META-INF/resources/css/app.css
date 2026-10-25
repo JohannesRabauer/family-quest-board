@@ -905,6 +905,39 @@ a.approval-title:hover { text-decoration: underline; }
 .member-wrap { display: grid; gap: 8px; align-content: start; }
 .member-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
+/* ---------- Duties, extras, "wie vorher" ---------- */
+.recent { margin: 0 0 16px; padding: 12px 14px; border-radius: 16px; background: var(--surface-2); }
+.recent h2 { margin: 0; font-size: 1.05rem; }
+.recent p { margin: 2px 0 10px; font-size: .85rem; }
+.recent-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.recent-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.recent-chip.active { border-color: var(--primary); background: var(--surface-2); }
+.duty-check span { display: grid; gap: 2px; font-weight: 800; }
+.duty-check small { font-weight: 600; }
+.chip.extra { background: var(--gold-bg); }
+.extra-lock { border-left: 6px solid var(--warn); }
+.extra-lock h2 { margin-top: 0; font-size: 1.1rem; }
+.tile-photo .photo { width: 120px; margin: 0 auto; }
+.tile-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 4px 0; }
+.tile-text { font-size: .9rem; text-align: left; }
+.example-thumb { width: 120px; height: 120px; object-fit: cover; border-radius: 14px; box-shadow: var(--shadow); }
+.extra-example { display: flex; align-items: center; gap: 12px; margin: 8px 0; }
+.extra-example .photo { width: 110px; flex: none; }
+.field-label { font-weight: 700; }
+
 /* ---------- Task history ---------- */
 .timeline { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; }
 .timeline li { position: relative; display: grid; grid-template-columns: 36px 1fr; gap: 10px; padding: 8px 0; }

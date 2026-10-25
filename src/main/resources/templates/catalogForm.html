@@ -14,7 +14,7 @@
     <p class="chip gold">⭐ <span data-preview-value>{item.value}</span></p>
   </div>
 
-  <form method="post" action="{#if kind == 'chore'}/chores/save{#else}/shop/save{/if}" class="form" data-catalog-form>
+  <form method="post" action="{#if kind == 'chore'}/chores/save{#else}/shop/save{/if}" class="form" data-catalog-form{#if kind == 'chore'} enctype="multipart/form-data"{/if}>
     {#if item.id}<input type="hidden" name="id" value="{item.id}">{/if}
 
     <label>{msg:field_title}
@@ -38,7 +38,28 @@
       </div>
     </label>
 
-    {#if kind == 'chore'}{#durationPick value=item.duration durations=durations /}{/if}
+    {#if kind == 'chore'}
+    {#durationPick value=item.duration durations=durations /}
+
+    <label>✅ {msg:extra_done_looks}
+      <textarea name="description" rows="3" maxlength="2000" placeholder="{msg:extra_done_looks_hint}">{item.description ?: ''}</textarea>
+    </label>
+
+    <div class="photo-field">
+      <span class="field-label">📷 {msg:extra_example_photo}</span>
+      {#if item.hasPhoto}
+      <img class="example-thumb" src="/chores/{item.id}/photo?thumb=true" alt="{msg:extra_example_photo}">
+      <label class="check"><input type="checkbox" name="removePhoto" value="true"> {msg:extra_photo_remove}</label>
+      {/if}
+      <label class="photo-pick">
+        <input type="file" name="photo" accept="image/*" data-photo-input>
+        <span class="btn">📷 {#if item.hasPhoto}{msg:extra_photo_replace}{#else}{msg:photos_add}{/if}</span>
+      </label>
+      <div class="photo-previews" data-photo-previews></div>
+    </div>
+
+    <label class="check"><input type="checkbox" name="needsPermission" value="true"{#if item.needsPermission} checked{/if}> 🙋 {msg:extra_needs_permission_label}</label>
+    {/if}
 
     <label class="check"><input type="checkbox" name="active" value="true"{#if item.active} checked{/if}> {msg:catalog_active}</label>
 

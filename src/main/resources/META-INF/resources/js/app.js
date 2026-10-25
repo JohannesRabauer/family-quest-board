@@ -148,6 +148,42 @@
     update();
   }
 
+  // "Wie vorher": an earlier task fills the new-task form (the date stays as it is).
+  document.querySelectorAll('[data-recent] .recent-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const form = document.querySelector('form.form');
+      const d = chip.dataset;
+      const set = (name, value) => { const el = form.elements[name]; if (el && el.type !== 'radio' && !(el instanceof RadioNodeList)) { el.value = value; } };
+      set('title', d.title);
+      set('time', d.time);
+      set('points', d.points);
+      set('description', d.description);
+      if (form.elements.assigneeId && d.assignee) { form.elements.assigneeId.value = d.assignee; }
+      const duty = form.querySelector('input[name="primary"]');
+      if (duty) { duty.checked = d.primary === 'true'; }
+      // Symbol: one of the suggestions, or the "own symbol" field.
+      const emojiRadio = Array.from(form.querySelectorAll('input[name="emoji"]')).find((r) => r.value === d.emoji && !r.hasAttribute('data-custom-radio'));
+      if (emojiRadio) {
+        emojiRadio.checked = true;
+      } else if (d.emoji) {
+        const custom = form.querySelector('.emoji-pick [data-custom-emoji]');
+        custom.value = d.emoji;
+        custom.dispatchEvent(new Event('input'));
+      }
+      // Length: a quick pick, the "other" field, or none.
+      const durationRadio = Array.from(form.querySelectorAll('input[name="duration"]')).find((r) => r.value === d.duration && !r.hasAttribute('data-custom-radio'));
+      if (durationRadio) {
+        durationRadio.checked = true;
+      } else {
+        const custom = form.querySelector('[data-custom-duration]');
+        custom.value = d.duration;
+        custom.dispatchEvent(new Event('input'));
+      }
+      document.querySelectorAll('[data-recent] .recent-chip').forEach((c) => c.classList.toggle('active', c === chip));
+      form.elements.title.focus();
+    });
+  });
+
   // Own symbol: typing one selects the "✍️" option.
   document.querySelectorAll('[data-custom-emoji]').forEach((input) => {
     const radio = input.closest('fieldset').querySelector('[data-custom-radio]');

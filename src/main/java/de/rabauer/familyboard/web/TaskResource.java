@@ -13,6 +13,7 @@ import org.jboss.resteasy.reactive.RestQuery;
 import org.jboss.resteasy.reactive.multipart.FileUpload;
 
 import de.rabauer.familyboard.model.AppUser;
+import de.rabauer.familyboard.model.Role;
 import de.rabauer.familyboard.model.Task;
 import de.rabauer.familyboard.model.TaskAttachment;
 import de.rabauer.familyboard.model.TaskComment;
@@ -77,9 +78,17 @@ public class TaskResource {
 
     /** What the task form shows: a new task, an existing task, or a recurring task's series. */
     public record FormValues(String mode, String action, String cancel, String title, String emoji, Long assigneeId,
-            LocalDate date, String time, Integer duration, int points, String description, String repeat,
+            LocalDate date, String time, Integer duration, int points, boolean primary, String description, String repeat,
             Set<Integer> days, Integer dayOfMonth, LocalDate endDate) {
     }
+
+    /** An earlier task offered as a starting point ("wie vorher") in the new-task form. */
+    public record Recent(String title, String emoji, Long assigneeId, String time, Integer duration, int points, boolean primary,
+            String description) {
+    }
+
+    /** How many earlier tasks the new-task form offers. */
+    static final int RECENT = 8;
 
     @GET
     @Path("new")
@@ -88,8 +97,9 @@ public class TaskResource {
         LocalDate day = backlog ? null : views.dateOrToday(date);
         // Kids only create tasks for themselves.
         Long assigneeId = assignee == null || me.isChild() ? me.id : assignee;
-        return form(new FormValues("new", "/tasks", "/board", null, null, assigneeId, day, null, null, 5, null, null,
-                Set.of(1, 2, 3, 4, 5), null, null));
+        return form(new FormValues("new", "/tasks", "/board", null, null, assigneeId, day, null, null, 5, me.isParent(), null, null,
+                Set.of(1, 2, 3, 4, 5), null, null))
+                .data("recent", recent(me));
     }
 
     @GET
@@ -98,8 +108,8 @@ public class TaskResource {
         Task task = tasks.find(id);
         Permissions.require(Permissions.canEdit(views.me(), task));
         return form(new FormValues("edit", "/tasks/" + id, "/tasks/" + id, task.title, task.emoji, task.assignee.id, task.date,
-                task.timeOfDay == null ? null : Formats.hm(task.timeOfDay), task.durationMinutes, task.points, task.description,
-                null, Set.of(), null, null));
+                task.timeOfDay == null ? null : Formats.hm(task.timeOfDay), task.durationMinutes, task.points, task.primary,
+                task.description, null, Set.of(), null, null));
     }
 
     /** A recurring task's series (parents): the same form, with the repeat rule open. */
@@ -112,7 +122,7 @@ public class TaskResource {
         String back = from == null ? "/admin#recurring" : "/tasks/" + from;
         return form(new FormValues("series", "/tasks/series/" + id + (from == null ? "" : "?from=" + from), back, t.title, t.emoji,
                 t.assignee.id, null, t.timeOfDay == null ? null : Formats.hm(t.timeOfDay), t.durationMinutes, t.points,
-                t.description, t.rule.name(), days, t.dayOfMonth, t.endDate));
+                t.primary, t.description, t.rule.name(), days, t.dayOfMonth, t.endDate));
     }
 
     @POST
@@ -123,6 +133,25 @@ public class TaskResource {
         return Views.redirect(from == null ? "/admin?saved=" + id + "#recurring" : "/tasks/" + from);
     }
 
+    /**
+     * The latest different tasks (by title) to start from: for parents everything parents created,
+     * for kids their own. Recurring tasks and extras come back by themselves, so they are left out.
+     */
+    static List<Recent> recent(AppUser me) {
+        List<Task> latest = me.isParent()
+                ? Task.find("creator.role = ?1 and template is null and chore is null order by createdAt desc", Role.PARENT).page(0, 80).list()
+                : Task.find("creator = ?1 and template is null and chore is null order by createdAt desc", me).page(0, 80).list();
+        java.util.Map<String, Recent> byTitle = new java.util.LinkedHashMap<>();
+        for (Task t : latest) {
+            byTitle.putIfAbsent(t.title.toLowerCase(java.util.Locale.ROOT), new Recent(t.title, t.emoji, t.assignee.id,
+                    t.timeOfDay == null ? null : Formats.hm(t.timeOfDay), t.durationMinutes, t.points, t.primary, t.description));
+            if (byTitle.size() == RECENT) {
+                break;
+            }
+        }
+        return List.copyOf(byTitle.values());
+    }
+
     private TemplateInstance form(FormValues values) {
         return views.page(taskForm, "board")
                 .data("f", values)
@@ -130,7 +159,8 @@ public class TaskResource {
                 .data("weekdays", List.of(java.time.DayOfWeek.values()))
                 .data("emojis", EMOJIS)
                 .data("customEmoji", values.emoji() != null && !EMOJIS.contains(values.emoji()))
-                .data("durations", DURATIONS);
+                .data("durations", DURATIONS)
+                .data("recent", List.of());
     }
 
     /** Who did what to the task; shown in a dialog on the task page (or as a page without JavaScript). */

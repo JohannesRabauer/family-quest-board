@@ -822,4 +822,94 @@ public interface AppMessages {
 
     @Message
     String history_field_emoji();
+
+    @Message
+    String field_primary();
+
+    @Message
+    String field_primary_hint();
+
+    @Message
+    String field_kind();
+
+    @Message
+    String task_extra();
+
+    @Message
+    String task_not_primary();
+
+    @Message
+    String history_field_primary();
+
+    @Message
+    String recent_title();
+
+    @Message
+    String recent_hint();
+
+    @Message
+    String chores_intro_rules();
+
+    @Message
+    String extra_lock_duties(int count);
+
+    @Message
+    String extra_lock_one();
+
+    @Message
+    String extra_lock_waiting();
+
+    @Message
+    String extra_open();
+
+    @Message
+    String extra_ask();
+
+    @Message
+    String extra_asked();
+
+    @Message
+    String extra_needs_permission();
+
+    @Message
+    String extra_needs_permission_label();
+
+    @Message
+    String extra_done_looks();
+
+    @Message
+    String extra_done_looks_hint();
+
+    @Message
+    String extra_example_photo();
+
+    @Message
+    String extra_photo_remove();
+
+    @Message
+    String extra_photo_replace();
+
+    @Message
+    String extra_allow();
+
+    @Message
+    String extra_not_today();
+
+    @Message
+    String approvals_requests();
+
+    @Message
+    String error_extra_duties_open();
+
+    @Message
+    String error_extra_one_at_a_time();
+
+    @Message
+    String error_extra_waiting();
+
+    @Message
+    String error_extra_ask_first();
+
+    @Message
+    String extra_request_push_title(String name);
 }

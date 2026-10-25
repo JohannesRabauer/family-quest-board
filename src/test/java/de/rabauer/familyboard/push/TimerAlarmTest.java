@@ -178,7 +178,8 @@ class TimerAlarmTest {
             chore.persist();
             return chore.id;
         });
-        Task picked = tasks.pickChore(choreId, kid());
+        Task picked = QuarkusTransaction.requiringNew().call(
+                () -> tasks.createFromChore(de.rabauer.familyboard.model.Chore.findById(choreId), kid(), kid()));
         assertEquals(Integer.valueOf(12), task(picked.id).durationMinutes);
     }
 

@@ -4,6 +4,19 @@
 <section class="panel">
   <h1>{#when f.mode}{#is 'edit'}✏️ {msg:task_edit}{#is 'series'}🔁 {msg:series_edit}{#else}✨ {msg:task_new}{/when}</h1>
   {#if f.mode == 'series'}<p class="note">🔁 {msg:series_edit_hint}</p>{/if}
+  {#if !recent.isEmpty}
+  <div class="recent" data-recent>
+    <h2>↺ {msg:recent_title}</h2>
+    <p class="muted">{msg:recent_hint}</p>
+    <div class="recent-list">
+      {#for r in recent}
+      <button type="button" class="recent-chip" data-title="{r.title}" data-emoji="{r.emoji ?: ''}" data-assignee="{r.assigneeId}"
+              data-time="{r.time ?: ''}" data-duration="{r.duration ?: ''}" data-points="{r.points}" data-primary="{r.primary}"
+              data-description="{r.description ?: ''}"><span aria-hidden="true">{r.emoji ?: '📌'}</span> {r.title}</button>
+      {/for}
+    </div>
+  </div>
+  {/if}
   <form method="post" action="{f.action}" class="form"{#if f.mode == 'new'} enctype="multipart/form-data"{/if}>
     <label>{msg:field_title}
       <input name="title" required maxlength="200" value="{f.title ?: ''}" placeholder="{msg:field_title_hint}" autofocus>
@@ -47,6 +60,11 @@
     {#if me.isParent}
     <label>{msg:field_points}
       <input type="number" name="points" min="0" max="1000" value="{f.points}">
+    </label>
+    <label class="check duty-check">
+      <input type="hidden" name="primaryChoice" value="1">
+      <input type="checkbox" name="primary" value="true"{#if f.primary} checked{/if}>
+      <span>❗ {msg:field_primary}<small class="muted">{msg:field_primary_hint}</small></span>
     </label>
     {#else}
     <p class="muted">⭐ {msg:field_points_child_none}</p>

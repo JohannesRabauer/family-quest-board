@@ -90,6 +90,7 @@ public class DayService {
             task.timeOfDay = template.timeOfDay;
             task.durationMinutes = template.durationMinutes;
             task.points = template.points;
+            task.primary = template.primary;
             task.emoji = template.emoji;
             task.status = TaskStatus.TODO;
             task.sortOrder = template.timeOfDay == null ? 0 : template.timeOfDay.toSecondOfDay() / 60;

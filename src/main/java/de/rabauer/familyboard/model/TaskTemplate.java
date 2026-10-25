@@ -36,6 +36,10 @@ public class TaskTemplate extends PanacheEntityBase {
 
     public int points;
 
+    /** Instances are duties (see {@link Task#primary}). */
+    @jakarta.persistence.Column(name = "is_primary")
+    public boolean primary = true;
+
     @Enumerated(EnumType.STRING)
     public RecurrenceRule rule;
 

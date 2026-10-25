@@ -54,6 +54,14 @@ public class TaskForm {
     @RestForm
     public String endDate;
 
+    /** The "duty" checkbox ({@code true} when ticked); see {@link #primaryFor}. */
+    @RestForm
+    public String primary;
+
+    /** Sent by the form along with the checkbox, so an unticked box can be told from a missing one. */
+    @RestForm
+    public String primaryChoice;
+
     /** Photos chosen in the "new task" form (one-off tasks only). */
     @RestForm("photos")
     public List<FileUpload> photos;
@@ -105,6 +113,14 @@ public class TaskForm {
         return Math.min(minutes, 600);
     }
 
+    /** Parents' tasks are duties unless the box was unticked; kids' own tasks never are. */
+    public boolean primaryFor(boolean parent) {
+        if (!parent) {
+            return false;
+        }
+        return primaryChoice == null || "true".equals(primary);
+    }
+
     public RecurrenceRule rule() {
         if (repeat == null || repeat.isBlank() || "NONE".equals(repeat)) {
             return null;
@@ -127,7 +143,7 @@ public class TaskForm {
         }
     }
 
-    static String blankToNull(String value, int max) {
+    public static String blankToNull(String value, int max) {
         if (value == null || value.isBlank()) {
             return null;
         }

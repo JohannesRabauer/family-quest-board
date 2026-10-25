@@ -198,8 +198,9 @@ class TaskFlowTest {
     void pickingAChorePutsItOnTodaysBoard() {
         de.rabauer.familyboard.model.Chore chore = QuarkusTransaction.requiringNew().call(() ->
                 de.rabauer.familyboard.model.Chore.listActive().get(0));
-        as(KID).post("/chores/" + chore.id + "/pick").then().statusCode(303);
-        as(KID).get("/board").then().statusCode(200).body(containsString(chore.title));
+        String kid = TestSupport.newKid("Picker");
+        as(kid).post("/chores/" + chore.id + "/pick").then().statusCode(303);
+        as(kid).get("/board").then().statusCode(200).body(containsString(chore.title));
     }
 
     private static Task findTask(String title) {

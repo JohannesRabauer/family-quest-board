@@ -14,9 +14,16 @@
     <div><dt>{msg:field_points}</dt><dd>⭐ {t.points}</dd></div>
     <div><dt>{msg:field_status}</dt><dd><span class="chip status-{t.status.name}">{#when t.status.name}{#is 'TODO'}📝 {msg:col_todo}{#is 'DOING'}🚀 {msg:col_doing}{#is 'DONE'}🎉 {msg:col_done}{#else}✅ {msg:task_approved}{/when}</span>{#if t.isAwaitingApproval} <span class="chip wait">⏳ {msg:task_waiting}</span>{/if}{#if t.isOverdue} <span class="chip warn">{msg:task_overdue}</span>{/if}</dd></div>
     {#if t.isRecurring}<div><dt>🔁</dt><dd>{msg:task_recurring}</dd></div>{/if}
+    <div><dt>{msg:field_kind}</dt><dd>{#if t.isExtra}✨ {msg:task_extra}{#else if t.primary}❗ {msg:field_primary}{#else}{msg:task_not_primary}{/if}</dd></div>
   </dl>
 
-  {#if t.description}<p class="description">{t.description}</p>{/if}
+  {#if t.description}<p class="description">{#if t.isExtra}<b>✅ {msg:extra_done_looks}:</b> {/if}{t.description}</p>{/if}
+  {#if t.isExtra && t.chore.photoName}
+  <div class="extra-example" data-gallery>
+    <a class="photo" href="/chores/{t.chore.id}/photo" data-photo="/chores/{t.chore.id}/photo" data-caption="{msg:extra_done_looks}"><img src="/chores/{t.chore.id}/photo?thumb=true" alt="{msg:extra_done_looks}" loading="lazy"></a>
+    <span class="muted">{msg:extra_example_photo}</span>
+  </div>
+  {/if}
 
   {#if t.hasDuration && t.status.name != 'APPROVED'}
   <div class="timer-box">

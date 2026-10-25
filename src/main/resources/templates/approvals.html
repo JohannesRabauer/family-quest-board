@@ -39,6 +39,32 @@
   </ul>
 </section>
 
+{#if !requests.isEmpty}
+<section class="panel" id="requests">
+  <h2>🙋 {msg:approvals_requests} <span class="count">{requests.size}</span></h2>
+  <ul class="approval-list">
+    {#for r in requests}
+    <li style="--accent:{r.user.color}">
+      {#avatar user=r.user /}
+      <div class="approval-info">
+        <span class="approval-title"><span class="emoji">{r.chore.emoji ?: '🧩'}</span> {r.chore.title}</span>
+        <div class="approval-meta">
+          <span>{r.user.displayName}</span>
+          <span class="chip gold">⭐ {r.chore.points}</span>
+          {#if r.chore.durationMinutes}<span class="chip">⏱️ {r.chore.durationMinutes} {msg:minutes_short}</span>{/if}
+          <span>{r.createdAt.dateTime(loc)}</span>
+        </div>
+      </div>
+      <div class="approval-actions">
+        <form method="post" action="/approvals/requests/{r.id}/allow"><button class="btn ok">👍 {msg:extra_allow}</button></form>
+        <form method="post" action="/approvals/requests/{r.id}/decline"><button class="btn ghost">✋ {msg:extra_not_today}</button></form>
+      </div>
+    </li>
+    {/for}
+  </ul>
+</section>
+{/if}
+
 <section class="panel">
   <h2>🎁 {msg:approvals_redemptions} <span class="count">{redemptions.size}</span></h2>
   {#if redemptions.isEmpty}<p class="muted">{msg:approvals_none}</p>{/if}

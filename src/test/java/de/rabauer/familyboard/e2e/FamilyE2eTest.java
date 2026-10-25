@@ -65,7 +65,7 @@ class FamilyE2eTest extends BrowserTest {
         assertEquals(Integer.valueOf(20), chore.durationMinutes);
         assertThat(parent.locator(".tile.just-saved")).containsText("20 Min.");
 
-        Page kid = open(KID2);
+        Page kid = open(de.rabauer.familyboard.TestSupport.newKid("Fenster"));
         kid.navigate("/chores");
         kid.locator(".tile", new Page.LocatorOptions().setHasText(title)).locator("form button").click();
         kid.waitForURL("**/board?picked=**");
@@ -145,17 +145,18 @@ class FamilyE2eTest extends BrowserTest {
         parent.navigate("/admin");
         Locator add = parent.locator("form[action='/admin/users']");
         add.locator("input[name=email]").fill(email);
-        add.locator("input[name=displayName]").fill("Neu");
+        String name = "Neu-" + UUID.randomUUID().toString().substring(0, 6);
+        add.locator("input[name=displayName]").fill(name);
         add.locator("select[name=role]").selectOption("CHILD");
         add.locator("button").click();
         assertThat(parent.locator("#users")).containsText(email);
 
         Page newKid = open(email);
         newKid.navigate("/board");
-        assertThat(newKid.locator(".greeting h1")).containsText("Neu");
+        assertThat(newKid.locator(".greeting h1")).containsText(name);
 
         String title = "Einzige Aufgabe " + UUID.randomUUID();
-        TaskE2eTest.createFor(parent, title, null, null, "Neu");
+        TaskE2eTest.createFor(parent, title, null, null, name);
         newKid.reload();
         card(newKid, title).locator(".advance").click(FORCE);
         assertThat(column(newKid, "DOING").locator(".card")).hasCount(1);

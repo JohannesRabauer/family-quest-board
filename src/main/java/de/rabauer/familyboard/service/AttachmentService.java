@@ -81,7 +81,12 @@ public class AttachmentService {
         return images.stream().map(file -> store(task, file, me)).toList();
     }
 
-    private TaskAttachment store(Task task, FileUpload file, AppUser me) {
+    /** A checked image saved in the uploads folder, with its thumbnail if one could be made. */
+    public record StoredImage(String name, String thumb, String type) {
+    }
+
+    /** Checks that the upload is an image of acceptable size and saves it with a thumbnail. */
+    public StoredImage saveImage(FileUpload file) {
         if (file.size() > MAX_BYTES) {
             throw new BusinessException("error_image_too_big");
         }
@@ -97,14 +102,34 @@ public class AttachmentService {
         } catch (IOException e) {
             throw new IllegalStateException("Could not store photo", e);
         }
+        return new StoredImage(stored, thumbnail(dir().resolve(stored), base + "-thumb.jpg"), type);
+    }
+
+    /** Removes saved image files (missing ones are ignored). */
+    public void deleteImage(String name, String thumb) {
+        for (String file : new String[] {name, thumb}) {
+            if (file == null) {
+                continue;
+            }
+            try {
+                Files.deleteIfExists(dir().resolve(file));
+            } catch (IOException e) {
+                LOG.warnf(e, "Could not delete %s", file);
+            }
+        }
+    }
+
+    private TaskAttachment store(Task task, FileUpload file, AppUser me) {
+        StoredImage image = saveImage(file);
+        String stored = image.name();
         TaskAttachment attachment = new TaskAttachment();
         attachment.task = task;
         attachment.uploader = me;
         attachment.fileName = TaskForm.blankToNull(file.fileName(), 200) == null ? stored : TaskForm.blankToNull(file.fileName(), 200);
-        attachment.contentType = type;
+        attachment.contentType = image.type();
         attachment.size = file.size();
         attachment.storedName = stored;
-        attachment.thumbName = thumbnail(dir().resolve(stored), base + "-thumb.jpg");
+        attachment.thumbName = image.thumb();
         attachment.createdAt = time.instant();
         attachment.persist();
         history.record(task, me, de.rabauer.familyboard.model.TaskEvent.Type.PHOTO_ADDED, attachment.fileName);

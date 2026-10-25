@@ -21,6 +21,17 @@ public final class TestSupport {
         return given().header(DevAuthMechanism.HEADER, email).redirects().follow(false);
     }
 
+    /**
+     * A new child with an empty board (the shared test kids collect open duties from other tests,
+     * which would keep extras locked).
+     */
+    public static String newKid(String name) {
+        String email = name.toLowerCase(java.util.Locale.ROOT) + "-" + java.util.UUID.randomUUID() + "@example.com";
+        as(PARENT).formParam("email", email).formParam("displayName", name).formParam("role", "CHILD")
+                .formParam("color", "#4dabf7").post("/admin/users").then().statusCode(303);
+        return email;
+    }
+
     public static long userId(String email) {
         return QuarkusTransaction.requiringNew().call(() -> AppUser.findByEmail(email).orElseThrow().id);
     }
