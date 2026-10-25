@@ -905,6 +905,26 @@ a.approval-title:hover { text-decoration: underline; }
 .member-wrap { display: grid; gap: 8px; align-content: start; }
 .member-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
+/* Points on the task page: big and golden, like a prize. */
+.reward-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 6px;
+  padding: 8px 18px 8px 12px;
+  border-radius: 999px;
+  background: var(--gold-bg);
+  color: var(--text);
+  font-size: 1.3rem;
+  font-weight: 900;
+  box-shadow: 0 0 0 2px var(--gold) inset;
+}
+.reward-badge .star { font-size: 1.7rem; line-height: 1; display: inline-block; animation: star-pop .6s cubic-bezier(.34, 1.56, .64, 1) both; }
+.reward-badge .earned { font-size: .9rem; color: var(--ok); }
+.reward-badge.none { box-shadow: none; background: var(--surface-2); color: var(--muted); font-size: 1.05rem; }
+
+@keyframes star-pop { from { transform: scale(.3) rotate(-30deg); opacity: 0; } }
+
 /* ---------- Duties, extras, "wie vorher" ---------- */
 .recent { margin: 0 0 16px; padding: 12px 14px; border-radius: 16px; background: var(--surface-2); }
 .recent h2 { margin: 0; font-size: 1.05rem; }

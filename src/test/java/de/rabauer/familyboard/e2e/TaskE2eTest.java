@@ -61,6 +61,7 @@ class TaskE2eTest extends BrowserTest {
         card(kid, title).locator("a.title").click();
         assertThat(kid.locator(".task-detail h1")).containsText(title);
         assertThat(kid.locator(".description")).hasText("Mit Metronom");
+        assertThat(kid.locator("[data-points-badge]")).hasText("⭐ 7 Punkte");
         assertThat(kid.locator(".timer.idle [data-timer-text]")).hasText("15:00");
 
         // Starting the task does not start the timer.
@@ -123,6 +124,9 @@ class TaskE2eTest extends BrowserTest {
         kid.navigate("/board");
         assertThat(kid.locator(".pill.points b")).hasText(String.valueOf(before + 7), new com.microsoft.playwright.assertions.LocatorAssertions.HasTextOptions().setTimeout(5000));
         assertThat(card(kid, title).locator(".chip.ok")).isVisible();
+        kid.navigate("/tasks/" + created.id);
+        assertThat(kid.locator("[data-points-badge]")).containsText("7 Punkte");
+        assertThat(kid.locator("[data-points-badge] .earned")).hasText("✅ verdient");
     }
 
     @Test

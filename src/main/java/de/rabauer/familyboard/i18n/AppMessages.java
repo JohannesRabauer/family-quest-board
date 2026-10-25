@@ -912,4 +912,10 @@ public interface AppMessages {
 
     @Message
     String extra_request_push_title(String name);
+
+    @Message
+    String task_points(int count);
+
+    @Message
+    String task_points_earned();
 }

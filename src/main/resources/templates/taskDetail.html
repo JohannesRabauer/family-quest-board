@@ -4,6 +4,7 @@
 <section class="panel task-detail" style="--accent:{t.assignee.color}">
   <a class="link" href="/board?user={t.assignee.id}{#if t.date}&date={t.date}{/if}">‹ {msg:back_to_board}</a>
   <h1><span class="emoji">{t.emoji ?: '📌'}</span> {t.title}</h1>
+  <p class="reward-badge{#if t.points == 0} none{/if}" data-points-badge><span class="star" aria-hidden="true">⭐</span> {msg:task_points(t.points)}{#if t.status.name == 'APPROVED'} <span class="earned">✅ {msg:task_points_earned}</span>{/if}</p>
 
   <dl class="facts">
     <div><dt>{msg:field_assignee}</dt><dd>{#avatar user=t.assignee /} {t.assignee.displayName}</dd></div>
@@ -11,7 +12,6 @@
     <div><dt>{msg:field_date}</dt><dd>{#if t.date}{t.date.longDate(loc)}{#else}📦 {msg:backlog}{/if}</dd></div>
     {#if t.timeOfDay}<div><dt>{msg:field_time}</dt><dd>⏰ {t.timeOfDay.hm}</dd></div>{/if}
     {#if t.hasDuration}<div><dt>{msg:field_duration}</dt><dd>⏱️ {t.durationMinutes} {msg:minutes_short}</dd></div>{/if}
-    <div><dt>{msg:field_points}</dt><dd>⭐ {t.points}</dd></div>
     <div><dt>{msg:field_status}</dt><dd><span class="chip status-{t.status.name}">{#when t.status.name}{#is 'TODO'}📝 {msg:col_todo}{#is 'DOING'}🚀 {msg:col_doing}{#is 'DONE'}🎉 {msg:col_done}{#else}✅ {msg:task_approved}{/when}</span>{#if t.isAwaitingApproval} <span class="chip wait">⏳ {msg:task_waiting}</span>{/if}{#if t.isOverdue} <span class="chip warn">{msg:task_overdue}</span>{/if}</dd></div>
     {#if t.isRecurring}<div><dt>🔁</dt><dd>{msg:task_recurring}</dd></div>{/if}
     <div><dt>{msg:field_kind}</dt><dd>{#if t.isExtra}✨ {msg:task_extra}{#else if t.primary}❗ {msg:field_primary}{#else}{msg:task_not_primary}{/if}</dd></div>
