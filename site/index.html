@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Family Quest Board: a daily task board with points and rewards for your family</title>
+  <meta name="description" content="A small, self-hosted family app. Everyone gets a fresh Kanban board each day, parents assign tasks, kids earn points and spend them in a reward shop. Runs on a Raspberry Pi 3 in Docker Compose.">
+  <meta name="theme-color" content="#7c5cff">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Family Quest Board">
+  <meta property="og:description" content="A daily task board with points and rewards for your family. Self-hosted on a Raspberry Pi.">
+  <meta property="og:image" content="https://johannesrabauer.github.io/family-quest-board/assets/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The daily board of Family Quest Board with the columns To do, Doing and Done">
+  <meta property="og:url" content="https://johannesrabauer.github.io/family-quest-board/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <a class="brand" href="#top">
+      <img src="assets/icon.svg" alt="" width="32" height="32">
+      <span>Family Quest Board</span>
+    </a>
+    <nav aria-label="Page sections">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#run">Run it</a>
+      <a class="nav-gh" href="https://github.com/JohannesRabauer/family-quest-board">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-text">
+        <p class="eyebrow"><span aria-hidden="true">🏆</span> Self-hosted family app</p>
+        <h1>Family Quest Board</h1>
+        <p class="pitch">Everyone in the family gets a fresh board each day. Parents assign tasks, kids earn points and spend them on rewards like screen time or a board game with a parent.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/JohannesRabauer/family-quest-board">View on GitHub</a>
+          <a class="btn ghost" href="#run">Run it yourself</a>
+        </div>
+        <ul class="pills" aria-label="At a glance">
+          <li><span aria-hidden="true">🍓</span> Runs on a Raspberry Pi 3</li>
+          <li><span aria-hidden="true">🐳</span> Docker Compose</li>
+          <li><span aria-hidden="true">📱</span> Installable on phones</li>
+        </ul>
+      </div>
+      <div class="hero-shot">
+        <img class="frame" src="assets/board.webp" width="1920" height="1200" alt="Lena's daily board with three columns: To do with piano practice, a Lego castle and tidying her room, Doing with math homework and a running timer, and Done with four finished tasks, three of them approved. The header shows 27 points.">
+        <img class="phone" src="assets/phone-board.webp" width="780" height="1688" alt="The same board on a phone, with a navigation bar at the bottom.">
+      </div>
+    </section>
+
+    <section id="features" aria-labelledby="features-h">
+      <h2 id="features-h">What it does</h2>
+      <p class="lead">Like a tiny Trello for one family, with points on top.</p>
+      <ul class="cards">
+        <li class="card" style="--accent:#4dabf7">
+          <span class="emoji" aria-hidden="true">📋</span>
+          <h3>A board per person, new every day</h3>
+          <p>To do, Doing and Done. Move cards by drag and drop or with a button. Unfinished one-off tasks roll over to the next day and are marked overdue.</p>
+        </li>
+        <li class="card" style="--accent:#ff6b6b">
+          <span class="emoji" aria-hidden="true">🧑‍🧑‍🧒</span>
+          <h3>Parents assign tasks</h3>
+          <p>For today, for a date, for "someday", or repeating: daily, on chosen weekdays, weekly or monthly. Each task can carry points.</p>
+        </li>
+        <li class="card" style="--accent:#f5a800">
+          <span class="emoji" aria-hidden="true">⭐</span>
+          <h3>Kids earn points</h3>
+          <p>Points are credited only when a parent approves the finished task, so dragging a card to Done is not enough. Every point change is a row in a ledger.</p>
+        </li>
+        <li class="card" style="--accent:#ff6bb5">
+          <span class="emoji" aria-hidden="true">🎁</span>
+          <h3>Reward shop</h3>
+          <p>Parents set the rewards and their prices. Kids redeem their points and a parent confirms each redemption.</p>
+        </li>
+        <li class="card" style="--accent:#51cf66">
+          <span class="emoji" aria-hidden="true">⏳</span>
+          <h3>Timer, photos and comments</h3>
+          <p>A task can have a length with a countdown timer and a chime when time is up. Kids can add photos of the result, and everyone can comment.</p>
+        </li>
+        <li class="card" style="--accent:#7c5cff">
+          <span class="emoji" aria-hidden="true">🔔</span>
+          <h3>Push notifications</h3>
+          <p>A reminder on the phone at a task's time, plus an optional morning summary. It uses Web Push, so no app store is involved.</p>
+        </li>
+        <li class="card" style="--accent:#fcc419">
+          <span class="emoji" aria-hidden="true">🧩</span>
+          <h3>Duties first, then extras</h3>
+          <p>Kids can pick extra chores from a catalog for more points, but only after the day's duties are approved, and one extra at a time.</p>
+        </li>
+        <li class="card" style="--accent:#e8590c">
+          <span class="emoji" aria-hidden="true">🍓</span>
+          <h3>Your own Raspberry Pi</h3>
+          <p>One Quarkus container plus Caddy for HTTPS, started with Docker Compose. The database is a single file on the Pi, backed up every night.</p>
+        </li>
+      </ul>
+      <p class="also">Also in there: streaks, confetti, a history of every task, light and dark mode, and a German and English interface that each person can switch.</p>
+    </section>
+
+    <section id="how" aria-labelledby="how-h">
+      <h2 id="how-h">How a task becomes a reward</h2>
+      <p class="lead">The path of one task, shown the way the app shows it.</p>
+      <div class="board">
+        <div class="column col-todo">
+          <h3><span aria-hidden="true">📝</span> To do</h3>
+          <div class="step" style="--accent:#ff6b6b">
+            <p class="who"><span class="avatar" style="background:#ff6b6b" aria-hidden="true">M</span> Parent</p>
+            <h4>Adds a task</h4>
+            <p>"Math homework" for Lena, 30 minutes long, worth 10 points.</p>
+            <p class="chips"><span class="chip">⏱️ 30 min</span><span class="chip gold">⭐ 10</span></p>
+          </div>
+        </div>
+        <div class="column col-doing">
+          <h3><span aria-hidden="true">🚀</span> Doing</h3>
+          <div class="step" style="--accent:#51cf66">
+            <p class="who"><span class="avatar" style="background:#51cf66" aria-hidden="true">L</span> Kid</p>
+            <h4>Taps "Let's go"</h4>
+            <p>The card moves to Doing. Lena starts the timer on the task page and gets to work.</p>
+            <p class="chips"><span class="chip">⏳ 29:31</span></p>
+          </div>
+        </div>
+        <div class="column col-done">
+          <h3><span aria-hidden="true">🎉</span> Done</h3>
+          <div class="step" style="--accent:#51cf66">
+            <p class="who"><span class="avatar" style="background:#51cf66" aria-hidden="true">L</span> Kid</p>
+            <h4>Marks it done</h4>
+            <p>The task now waits for a parent. A photo of the result can go with it.</p>
+            <p class="chips"><span class="chip wait">⏳ waiting for approval</span></p>
+          </div>
+          <div class="step" style="--accent:#ff6b6b">
+            <p class="who"><span class="avatar" style="background:#ff6b6b" aria-hidden="true">M</span> Parent</p>
+            <h4>Approves</h4>
+            <p>The 10 points land on Lena's balance. "Try again" would send the task back instead.</p>
+            <p class="chips"><span class="chip ok">✅ approved</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="split">
+        <div>
+          <h3>Then the points go shopping</h3>
+          <p>In the reward shop, kids see what they can afford and how many points are missing for the rest. A parent confirms each redemption on the approvals page.</p>
+          <p>Points are valid only on the day they were earned. Every morning starts at 0, so there is a reason to spend them the same evening.</p>
+        </div>
+        <img class="frame" src="assets/shop.webp" width="1600" height="600" loading="lazy" alt="The reward shop for Lena with 27 points: a board game with a parent for 15, 30 minutes of TV for 20 and 30 minutes of video games for 25 can be redeemed. Choosing dinner, staying up longer and going out for ice cream need more points.">
+      </div>
+    </section>
+
+    <section id="roles" aria-labelledby="roles-h">
+      <h2 id="roles-h">Two roles: parent and kid</h2>
+      <p class="lead">Login is with Google, and only the accounts on the family's list get in.</p>
+      <div class="roles">
+        <article class="role" style="--accent:#ff6b6b">
+          <h3><span aria-hidden="true">🧑‍🍳</span> For parents</h3>
+          <ul class="ticks">
+            <li>Create tasks for anyone, including recurring ones</li>
+            <li>Decide how many points a task is worth</li>
+            <li>Approve finished tasks or send them back</li>
+            <li>Manage the extra chores and the reward shop</li>
+            <li>Give a bonus or a penalty with a reason</li>
+            <li>See everyone's day on the family page</li>
+          </ul>
+          <img class="frame" src="assets/approvals.webp" width="1600" height="800" loading="lazy" alt="The approvals page for parents: two finished tasks from Lena and Max with the buttons Approve and Try again, and a redeemed reward, 30 minutes of TV for 20 points, with the buttons Confirm and Decline.">
+        </article>
+        <article class="role" style="--accent:#51cf66">
+          <h3><span aria-hidden="true">🧒</span> For kids</h3>
+          <ul class="ticks">
+            <li>Their own board, made for a phone</li>
+            <li>Move their own tasks, run the timer, comment, add photos</li>
+            <li>Add their own tasks; a parent can put points on them</li>
+            <li>Pick extras once the duties are approved</li>
+            <li>Spend points in the reward shop</li>
+            <li>Look at the other boards, without changing them</li>
+          </ul>
+          <div class="phones">
+            <img class="phone" src="assets/phone-task.webp" width="780" height="1688" loading="lazy" alt="A task page on a phone: Math homework, 10 points, with a round countdown timer showing 26 minutes left.">
+            <img class="phone" src="assets/phone-shop.webp" width="780" height="1688" loading="lazy" alt="The reward shop on a phone with reward cards in two columns.">
+            <img class="phone" src="assets/phone-dark.webp" width="780" height="1688" loading="lazy" alt="The daily board on a phone in dark mode.">
+          </div>
+        </article>
+      </div>
+
+      <figure class="wide">
+        <img class="frame" src="assets/family.webp" width="1600" height="912" loading="lazy" alt="The family page with one column each for Mama, Papa, Lena and Max, showing their tasks for the day, how many are done and the kids' points.">
+        <figcaption>The family page: everyone's day side by side. The names and tasks in these screenshots are made-up demo data.</figcaption>
+      </figure>
+    </section>
+
+    <section id="run" aria-labelledby="run-h">
+      <h2 id="run-h">Run it yourself</h2>
+      <p class="lead">Try it on your computer first, then put it on a Pi.</p>
+      <div class="run">
+        <article class="panel">
+          <h3><span class="num" aria-hidden="true">1</span> Try it locally</h3>
+          <p>You need JDK 21 or newer. Clone the repository and start dev mode:</p>
+          <pre tabindex="0"><code>git clone https://github.com/JohannesRabauer/family-quest-board.git
+cd family-quest-board
+.\mvnw.cmd quarkus:dev      # Windows
+./mvnw quarkus:dev          # Linux, macOS</code></pre>
+          <p>Open <code>http://localhost:8080</code>. In dev mode a fake login at <code>/dev/login</code> replaces Google and comes with a demo family and demo tasks.</p>
+        </article>
+        <article class="panel">
+          <h3><span class="num" aria-hidden="true">2</span> Put it on a Raspberry Pi</h3>
+          <p>The Pi needs 64-bit Raspberry Pi OS, Docker with the Compose plugin, and a hostname with HTTPS, because Google login and Web Push require it.</p>
+          <pre tabindex="0"><code># on the Pi: settings and secrets
+cp .env.example .env
+
+# on Windows: build the arm64 image and ship it
+.\scripts\build-arm64.ps1 -PiHost pi@raspberrypi.local</code></pre>
+          <p>In <code>.env</code> you set the domain, the Google OAuth client and the family's allow-list. The <a href="https://github.com/JohannesRabauer/family-quest-board/blob/main/docs/DEPLOYMENT.md">deployment guide</a> has every step.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="stack" aria-labelledby="stack-h">
+      <h2 id="stack-h">Tech stack</h2>
+      <p class="lead">Server-rendered pages, small payloads, no frontend build step.</p>
+      <ul class="stack">
+        <li>Java 21</li>
+        <li>Quarkus</li>
+        <li>Qute templates</li>
+        <li>htmx</li>
+        <li>SortableJS</li>
+        <li>Vanilla JS</li>
+        <li>Hand-written CSS</li>
+        <li>Hibernate ORM with Panache</li>
+        <li>H2 file database</li>
+        <li>Flyway</li>
+        <li>Google login via OIDC</li>
+        <li>Web Push with VAPID</li>
+        <li>Caddy</li>
+        <li>Docker Compose</li>
+        <li>Playwright browser tests</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <img src="assets/icon.svg" alt="" width="48" height="48">
+    <p><strong>Family Quest Board</strong> is open on GitHub. Read the code, open an issue, or run it for your own family.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/JohannesRabauer/family-quest-board">github.com/JohannesRabauer/family-quest-board</a>
+    </div>
+    <p class="small">More projects at <a href="https://rabauer.dev">rabauer.dev</a></p>
+  </footer>
+</body>
+</html>
