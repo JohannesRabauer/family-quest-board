@@ -20,7 +20,7 @@ services:
     mem_limit: 450m
 
   # Caddy runs on the host network so it can reach every app that listens on the Pi's localhost
-  # (this app on 8090, other stacks such as Postiz). Extra sites: *.caddy files in CADDY_SITES_DIR.
+  # (this app on 8090, other stacks on their own ports). Extra sites: *.caddy files in CADDY_SITES_DIR.
   caddy:
     image: caddy:2.11
     restart: unless-stopped

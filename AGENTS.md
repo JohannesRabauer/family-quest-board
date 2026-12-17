@@ -4,7 +4,7 @@ Family Quest Board: Quarkus + Qute app, see [README.md](README.md) and [SPEC.md]
 
 ## Deployment: the family's Raspberry Pi
 
-The app runs on a local Raspberry Pi, reachable as the SSH alias `pi4` (user `johannes`). The Compose stack lives in `/home/johannes/family-quest-board` on the Pi (app + Caddy; `.env` with the secrets is only there, never in the repo).
+The app runs on a local Raspberry Pi, reachable over SSH. The deploy script takes the SSH host from `-PiHost` or the environment variable `FQB_PI_HOST` (default: the alias `pi`) and the stack's folder from `-Target` or `FQB_PI_TARGET` (default: `~/family-quest-board`). The Compose stack lives in that folder on the Pi (app + Caddy; `.env` with the secrets is only there, never in the repo).
 
 **Every deployment goes through the deploy script**, run from the repo root on Windows:
 

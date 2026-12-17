@@ -2,9 +2,10 @@
 # Sets values in .env without an editor: asks for each named variable (input hidden, so pasting a
 # secret doesn't show it), then replaces its line or appends it.
 #
-# Usage, from the laptop:  ssh -t pi4 family-quest-board/set-env.sh GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET
+# Usage, from the laptop (pi = SSH host or alias of the Pi):
+#   ssh -t pi family-quest-board/set-env.sh GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET
 # Afterwards recreate the app so it reads them:
-#   ssh pi4 'cd family-quest-board && docker compose up -d --force-recreate app'
+#   ssh pi 'cd family-quest-board && docker compose up -d --force-recreate app'
 set -euo pipefail
 
 env_file="$(dirname "$0")/.env"

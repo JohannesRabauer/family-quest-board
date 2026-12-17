@@ -34,7 +34,7 @@ Google login and Web Push need a real hostname with HTTPS. Options:
 `docker-compose.tunnel.yml` runs only the app, on the Pi's `127.0.0.1:8090`, with no Caddy. From the laptop:
 
 ```bash
-ssh -N -L 8090:localhost:8090 pi4
+ssh -N -L 8090:localhost:8090 pi
 ```
 
 The app is then at http://localhost:8090, and the Google redirect URI is `http://localhost:8090/login/callback` (Google allows plain http for localhost only). Phones can't use it this way, and Web Push needs HTTPS, so this is for trying it out.
@@ -83,13 +83,13 @@ docker compose start app
 
 ## Updating
 
-On the family's Pi (`ssh pi4`, stack in `/home/johannes/family-quest-board`) every update goes through:
+Every update goes through the deploy script. `-PiHost` is the SSH host or alias of the Pi, `-Target` the folder with the stack:
 
 ```powershell
-.\scripts\deploy.ps1
+.\scripts\deploy.ps1 -PiHost pi -Target ~/family-quest-board
 ```
 
-It runs the tests, builds the image, copies it over, stops the app, saves the database to `backups/predeploy/` (last 5 kept), starts the new version and waits for the healthcheck. Flyway migrates the database on start. For another Pi, pass `-PiHost` and `-Target`.
+It runs the tests, builds the image, copies it over, stops the app, saves the database to `backups/predeploy/` (last 5 kept), starts the new version and waits for the healthcheck. Flyway migrates the database on start. Instead of passing the parameters every time, set the environment variables `FQB_PI_HOST` and `FQB_PI_TARGET`; without either, the script uses `pi` and `~/family-quest-board`.
 
 ## Windows notes
 

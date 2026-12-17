@@ -60,10 +60,10 @@ Everything is set through environment variables; see [.env.example](.env.example
 
 ## Deploy to the Raspberry Pi
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Short version, for the family's Pi (`ssh pi4`):
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Short version, with `pi` being the SSH host or alias of your Pi:
 
 ```powershell
-.\scripts\deploy.ps1
+.\scripts\deploy.ps1 -PiHost pi -Target ~/family-quest-board
 ```
 
 ## Decisions on the spec's open questions

@@ -1,10 +1,13 @@
-# Deploys the current checkout to the family's Raspberry Pi (ssh alias "pi4").
+# Deploys the current checkout to the family's Raspberry Pi.
 # Runs the tests, builds the arm64 image, backs up the database on the Pi, swaps the image and
 # waits until the app reports healthy.
-# Usage (from the repo root):  .\scripts\deploy.ps1 [-SkipTests] [-PiHost pi4] [-Target /home/johannes/family-quest-board]
+# Usage (from the repo root):  .\scripts\deploy.ps1 [-SkipTests] [-PiHost pi] [-Target ~/family-quest-board]
+# -PiHost is an SSH host or alias (user@host works too), -Target the stack's folder on the Pi.
+# Without parameters the script uses the environment variables FQB_PI_HOST and FQB_PI_TARGET,
+# and if those are not set, the SSH alias "pi" and ~/family-quest-board.
 param(
-    [string]$PiHost = "pi4",
-    [string]$Target = "/home/johannes/family-quest-board",
+    [string]$PiHost = $(if ($env:FQB_PI_HOST) { $env:FQB_PI_HOST } else { "pi" }),
+    [string]$Target = $(if ($env:FQB_PI_TARGET) { $env:FQB_PI_TARGET } else { "~/family-quest-board" }),
     [switch]$SkipTests
 )
 $ErrorActionPreference = "Stop"

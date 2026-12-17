@@ -1,5 +1,5 @@
 # App only, no Caddy: listens on the Pi's localhost:8090 and is reached through an SSH tunnel
-# (ssh -N -L 8090:localhost:8090 pi4), so it is http://localhost:8090 on the laptop.
+# (ssh -N -L 8090:localhost:8090 pi), so it is http://localhost:8090 on the laptop.
 # Google accepts plain-http redirect URIs only for localhost, which makes this work without a domain.
 # Use docker-compose.yml (with Caddy) once the Pi has a public HTTPS hostname.
 services:

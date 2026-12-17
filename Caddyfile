@@ -4,5 +4,5 @@
 	reverse_proxy localhost:8090
 }
 
-# Further sites on the same Pi (e.g. postiz.caddy from the social-publisher repo).
+# Further sites on the same Pi (*.caddy files from CADDY_SITES_DIR, e.g. other-app.caddy).
 import /etc/caddy/sites/*.caddy
